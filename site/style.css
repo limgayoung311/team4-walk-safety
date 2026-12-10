@@ -47,10 +47,20 @@ main { padding-top: 12px; }
 .seg button[aria-checked="true"] { background: var(--brand); color: #fff; }
 .seg button:not([aria-checked="true"]):hover { background: var(--soft); color: var(--brand-dark); }
 /* 여러 분야를 골랐을 때: 카드 안 «그래프 기준» 탭, 취약지 수 요약 */
-.ftabs { display: flex; align-items: center; gap: 4px; margin: 10px 0 2px; font-size: 12px; color: var(--ink-3); }
-.ftabs span { margin-right: 4px; }
-.ftabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 10px; font: inherit; font-weight: 600; color: var(--ink-2); cursor: pointer; }
-.ftabs button.on { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+/* 고른 분야마다 한 줄씩 나란히 */
+.fn { display: inline-block; font-size: 13.5px; font-weight: 800; margin: 2px 0 1px; }
+.fblk { padding: 6px 0 4px; border-top: 1px dashed #e4e8ec; }
+.blk h4 + .fblk { border-top: 0; padding-top: 0; }
+.fchart { padding: 6px 0 2px; border-top: 1px dashed #e4e8ec; }
+.fchart:first-child { border-top: 0; }
+.cmpt { width: 100%; border-collapse: collapse; font-size: 13px; margin: 2px 0 4px; }
+.cmpt th, .cmpt td { padding: 5px 6px; text-align: left; border-bottom: 1px solid #edf0f3; }
+.cmpt thead th { font-size: 12px; color: var(--ink-2); font-weight: 600; background: var(--soft); }
+.cmpt thead th.non, .cmpt td.non { background: var(--use-soft); }
+.cmpt td b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.cmpt td small { display: block; font-size: 11.5px; color: var(--ink-2); }
+.opt-sum p { margin: 0; }
+.opt-sum p.per { margin-top: 3px; line-height: 1.6; }
 .cntrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
 .cntrow div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
 .cntrow i { width: 100%; height: 6px; border-radius: 3px; margin-bottom: 4px; }
@@ -128,10 +138,59 @@ main { padding-top: 12px; }
 .pbar .lab { color: var(--ink-2); }
 .pbar .track { position: relative; height: 12px; background: #edf0f3; border-radius: 6px; overflow: hidden; }
 .pbar .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--brand); }
-.pbar.use .track i { background: var(--use); }
+/* 실제 이용률은 색을 늘리지 않게 진한 회색 */
+.pbar.use .track i { background: #6b7785; }
+.pbar { grid-template-columns: 74px 1fr 52px; }
+.pbar .track .l70 { position: absolute; left: 70%; top: -1px; bottom: -1px; width: 2px; background: #111; opacity: .55; }
+
+/* 지역 카드: 점수 크게 + 70점 배지 */
+.fhead .fscore { margin-left: auto; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.fhead .fscore small { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-left: 1px; }
+.badge { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: #eef1f4; color: var(--ink-2); }
+.badge.on { background: var(--flag-soft); color: var(--flag); }
+.badge.uselow { background: #5c6671; color: #fff; }
+/* 지도 툴팁 */
+.tt { border-collapse: collapse; margin-top: 3px; font-size: 12px; }
+.tt td { padding: 1px 6px 1px 0; white-space: nowrap; }
+.tt .tt-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tt .tt-off { color: #9aa5b1; }
+.tt .tt-off.on { color: #1f2933; font-weight: 700; }
+.tt .tt-hid { background: #5c6671; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 700; }
+.opt-row.chk .opt-def { font-style: normal; font-size: 11.5px; color: var(--ink-3); }
+.fnote { margin: 4px 0 0; font-size: 12px; color: var(--ink-2); background: #f6f8fa; border-radius: 6px; padding: 4px 8px; }
+.fdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.cmp em { display: block; font-style: normal; font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+.cntrow .fcnt { cursor: pointer; }
+.cntrow .fcnt.cur { background: #fafcff; box-shadow: 0 0 0 2px #c9d8ee inset; }
+.cntrow .fcnt b small { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+
+/* 패널 위 «지도에서 보기» */
+.opts { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+.opts h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--ink-3); font-weight: 700; }
+.opt-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; flex-wrap: wrap; }
+.opt-lab { width: 62px; color: var(--ink-2); font-weight: 600; flex: none; white-space: nowrap; }
+.chips { display: inline-flex; gap: 4px; }
+.chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.chips button:hover { border-color: #b8c4d1; }
+.chips button[aria-checked="true"] { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.chips button[data-area="non"][aria-checked="true"] { background: #b8661c; border-color: #b8661c; }
+.opt-row.chk { cursor: pointer; }
+.opt-row.chk input { width: 16px; height: 16px; margin: 0; accent-color: #3e4651; cursor: pointer; }
+.opt-row.chk span { font-weight: 600; color: var(--ink); }
+.opt-row.chk select { font: inherit; font-size: 12.5px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.opt-row.chk select:disabled { opacity: .5; }
+.opt-sum { margin: 6px 0 0; padding: 6px 9px; background: #f6f8fa; border-radius: 7px; font-size: 12.5px; color: var(--ink-2); }
+.opt-sum b { color: var(--ink); }
+.legend .row.mark { font-weight: 700; }
+.legend .row.mark::after { content: "← 70점 미만"; font-weight: 400; color: var(--ink-3); margin-left: 2px; font-size: 10px; }
+.legend .hot { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); }
+.legend .hot h5 { margin: 0 0 3px; font-size: 11px; color: var(--ink); }
+.sw.hotsw { display: inline-block; width: 13px; height: 9px; border-radius: 2px; box-shadow: 0 0 0 1.5px #111 inset; }
+tr.hotrow td:first-child { box-shadow: inset 3px 0 0 #3e4651; }
+.legend .sw.faded { background: #dde3ea; opacity: .35; border: 1px solid #c9d1da; }
 .pbar .val { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .gapline { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
-.gap-pill { font-weight: 800; color: #8a4b10; background: var(--use-soft); border-radius: 999px; padding: 1px 9px; }
+.gap-pill { font-weight: 800; color: #3e4651; background: #e5e8ec; border-radius: 999px; padding: 1px 9px; }
 .fsay { margin: 4px 0 0; font-size: 13px; color: var(--ink); }
 
 /* ── 정보 블록 (전국·지역 카드 안) ── */
