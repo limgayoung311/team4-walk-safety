@@ -155,6 +155,7 @@ main { padding-top: 12px; }
 .tt .tt-num { text-align: right; font-variant-numeric: tabular-nums; }
 .tt .tt-off { color: #9aa5b1; }
 .tt .tt-off.on { color: #1f2933; font-weight: 700; }
+.tt .tt-why { color: #616e7c; font-weight: 400; }
 .tt .tt-hid { background: #5c6671; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 700; }
 .opt-row.chk .opt-def { font-style: normal; font-size: 11.5px; color: var(--ink-3); }
 .fnote { margin: 4px 0 0; font-size: 12px; color: var(--ink-2); background: #f6f8fa; border-radius: 6px; padding: 4px 8px; }

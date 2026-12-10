@@ -51,6 +51,22 @@
   // (분만은 정부가 이용률 30% 미만도 등급 기준으로 써서 이미 지정됨 → 정부 명단에서 빠진 곳만 «숨은» 곳)
   var HIDDEN = '숨은 취약지';
   var HIDDEN_DEF = '접근성 70점 이상 · 실제 이용률 30% 미만 · 정부 미지정';
+  // 정부 지정인데 접근성 점수가 70점 이상인 경우, 데이터로 보이는 지정 이유(짧게). 모르면 ''
+  //   응급: 정부는 권역응급의료센터 60분 기준도 함께 본다 / 분만: B등급 = 접근성·이용률 중 하나, C등급 = 인구·지원사업 기준
+  var GRADE_SAY = {
+    A: '60분 안에 못 가는 인구 30% 이상이면서 60분 안 분만 이용률도 30% 미만',
+    B: '«60분 안에 못 가는 인구 30% 이상», «60분 안 분만 이용률 30% 미만» 중 하나에 해당',
+    C: '거리·이용률 문제가 아니라, 분만 병원을 유지하기에 인구가 적은 시·군이거나 분만 지원사업 지역'
+  };
+  function offReason(c, f) {
+    var r = R[c];
+    if (!r.official[f]) return '';
+    if (f === 'bun' && r.bun_grade === 'C') return '인구 기준';
+    if (score(c, f) < LINE) return '';
+    if (f === 'em' && 100 - r.rate.em2 < LINE) return '권역센터 60분 ' + fmt(100 - r.rate.em2) + '점';
+    if (tri(c, f) < USE_LOW) return '이용률 30% 미만';
+    return '';
+  }
   function useLow(c, f) { return score(c, f) >= LINE && tri(c, f) < USE_LOW && !R[c].official[f]; }
   function gapCount(c) { return state.fs.filter(function (f) { return useLow(c, f); }).length; }
   // 권역 밖은 옅게. 이용 저조 보기는 지도를 지우지 않고, 해당 지역만 회색으로 돋보이게 한다
@@ -126,7 +142,8 @@
     var rows = fs.map(function (f) {
       var off = R[c].official[f];
       var h = '<tr><td>' + dot(f) + F[f].label + '</td><td class="tt-num"><b>' + fmt(score(c, f)) + '점</b></td>' +
-        '<td class="tt-off' + (off ? ' on' : '') + '">' + (off ? '✔ 정부 지정' + (f === 'bun' && R[c].bun_grade ? '(' + R[c].bun_grade + ')' : '') : '미지정') + '</td>';
+        '<td class="tt-off' + (off ? ' on' : '') + '">' + (off ? '✔ 정부 지정' + (f === 'bun' && R[c].bun_grade ? '(' + R[c].bun_grade + ')' : '') +
+          (offReason(c, f) ? ' <span class="tt-why">· ' + offReason(c, f) + '</span>' : '') : '미지정') + '</td>';
       if (state.gapOn) {
         h += '<td class="tt-num">이용 ' + fmt(tri(c, f)) + '%</td><td class="tt-num">차이 ' + fmt(gap(c, f)) + '</td>' +
           '<td>' + (useLow(c, f) ? '<span class="tt-hid">' + HIDDEN + '</span>' : '') + '</td>';
@@ -469,7 +486,10 @@
         '<span>' + grpName + ' 평균 ' + fmt(A.score) + '점 · 이용 ' + fmt(A.tri) + '%</span></div>' +
         '<p class="fsay">' + fieldSay(c, f) + '</p>' +
         (f === 'em' && s >= LINE && 100 - r.rate.em2 < LINE
-          ? '<p class="fnote">ⓘ 지역응급센터는 가깝지만 권역응급의료센터(60분)는 ' + fmt(100 - r.rate.em2) + '점 — 정부 응급 취약지 기준은 권역센터도 함께 봐요</p>' : '') +
+          ? '<p class="fnote">ⓘ 지역응급센터는 가깝지만 권역응급의료센터(60분)는 ' + fmt(100 - r.rate.em2) + '점 — 정부 응급 취약지 기준은 권역센터도 함께 봐요' +
+            (r.official.em ? ' (그래서 정부 지정)' : '') + '</p>' : '') +
+        (f === 'bun' && r.official.bun && s >= LINE ? '<p class="fnote">ⓘ 정부 분만취약지 ' + r.bun_grade + '등급 — ' + GRADE_SAY[r.bun_grade] + '</p>' : '') +
+        (f === 'em' && r.official.em && s >= LINE && !offReason(c, f) ? '<p class="fnote">ⓘ 정부 지정이지만 이 자료(2024)로는 지정 이유가 보이지 않아요 — 고시가 다른 해 자료나 다른 조건을 썼을 수 있어요</p>' : '') +
         '</div>';
     });
 
