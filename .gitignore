@@ -8,3 +8,6 @@ hm.pkl
 
 # 각자 컴퓨터 설정
 .claude/
+
+# 분석 중간 산출물
+analysis/.cache/

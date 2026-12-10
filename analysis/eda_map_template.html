@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>필수의료 접근성 지도</title>
+<style>
+:root{--em:#c62828;--de:#6a2a9a;--pe:#0f857d;--ink:#1d2330;--mut:#667085;--line:#e3e7ee;--bg:#f6f8fb;--navy:#14213d;--warn:#b42318;--ok:#067647}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+button{font-family:inherit}
+header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;text-decoration:none}
+.hbtn:hover{background:#ffffff33}
+main{max-width:1440px;margin:0 auto;padding:14px 18px}
+.intro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;position:relative}
+.intro h2{margin:0 0 4px;font-size:16px}.intro p{margin:0 0 10px;font-size:13.5px;color:#344054}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{background:#f6f8fb;border-radius:10px;padding:9px 12px;font-size:13px}.step b{display:block;font-size:13.5px}
+.step .n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;align-items:center;justify-content:center;margin-right:6px}
+.intro .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;color:var(--mut);cursor:pointer}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+.mapbox{position:relative;background:#fbfcfe;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:calc(100vh - 120px);min-height:520px}
+.mapbox svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:34px;height:34px;border:1px solid #cbd2dd;background:#fff;border-radius:8px;font-size:16px;cursor:pointer}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;max-width:calc(100% - 20px)}
+.legend .t{font-weight:700;margin-bottom:3px}.lrow{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:2px}
+.sw{display:inline-block;width:16px;height:11px;border:1px solid #c4cbd6;margin-right:4px;vertical-align:-1px}
+.sw.fl{background:repeating-linear-gradient(-45deg,#e65100 0 2px,#ffe0b2 2px 5px);border-color:#e65100}
+.sw.off{background:#fff;border:2px dashed #101828}
+.ln{display:inline-block;width:18px;border-top:3px solid #1565c0;margin-right:4px;vertical-align:3px}
+.tip{position:absolute;pointer-events:none;background:#1d2330;color:#fff;font-size:12px;padding:6px 9px;border-radius:7px;display:none;max-width:260px;z-index:5;line-height:1.5}
+.side{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 120px);overflow:auto;padding-right:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.panel h3{margin:0 0 7px;font-size:13.5px}
+.fbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-size:14.5px;font-weight:700;cursor:pointer;color:#475467}
+.fbtn[aria-pressed=true]{color:#fff}
+.fbtn small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.hint{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.45}
+.seg{display:flex;border:1px solid #cbd2dd;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;border:0;background:#fff;padding:6px 4px;font-size:13px;cursor:pointer;color:#475467}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer}
+.opt input{margin-top:3px}.opt small{display:block;color:var(--mut);font-size:11.5px}
+input[type=search]{width:100%;padding:7px 9px;border:1px solid #cbd2dd;border-radius:8px;font-size:13.5px;font-family:inherit;margin-top:4px}
+.kpi .l{font-size:12.5px;color:var(--mut)}.kpi .big{font-size:30px;font-weight:800;line-height:1.15}.kpi .big small{font-size:14px;font-weight:600;margin-left:4px;color:#475467}
+.kpi .s{font-size:12.5px;color:#344054;margin-top:3px}
+.dist{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:7px 0 3px;background:#eef1f6}.dist span{display:block;height:100%}
+.dlab{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:#475467}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h2{margin:0;font-size:16px}.card .x{border:0;background:none;font-size:18px;color:var(--mut);cursor:pointer}
+.chip{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:#eef1f6;color:#344054;margin:3px 4px 0 0}
+.chip.m{background:#e3f0fd;color:#0d47a1}.chip.v{background:#fdecea;color:#b42318}.chip.g{background:#e8f5e9;color:#1b5e20}.chip.o{background:#fff0e0;color:#bf360c}.chip.k{background:#101828;color:#fff}
+.sum{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:6px 9px;font-size:13px;margin-top:8px}
+.fb{border-left:4px solid;padding:8px 0 8px 10px;margin-top:10px;border-top:1px solid var(--line)}
+.fb .nm{font-size:14px;font-weight:700}.fb .cr{font-size:11.5px;color:var(--mut)}
+.score{display:flex;align-items:baseline;gap:8px;margin-top:2px;flex-wrap:wrap}.score .v{font-size:28px;font-weight:800}
+.badge{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px}
+.b0{background:#e8f5e9;color:#1b5e20}.b1{background:#eef1f6;color:#344054}.b2{background:#fdecea;color:#b42318}
+.cmp{font-size:12.5px;color:#475467}
+.bar{position:relative;height:8px;background:#eef1f6;border-radius:4px;margin:5px 0 2px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.bar b{position:absolute;top:-3px;width:2px;height:14px;background:#101828}
+.use{background:#f6f8fb;border-radius:8px;padding:7px 9px;margin-top:7px;font-size:12.5px}
+.use table{width:100%;border-collapse:collapse}.use td{padding:2px 0}.use td:last-child{text-align:right}
+.flbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0;background:#eef1f6}.flbar span{display:block;height:100%}
+.note{font-size:12px;color:#7a4b00;background:#fff4e5;border-radius:6px;padding:5px 8px;margin-top:6px}
+details.more{margin-top:6px;font-size:12.5px}details.more summary{cursor:pointer;color:#1d4ed8}
+details.more table{width:100%;border-collapse:collapse;margin-top:4px}details.more td{border-bottom:1px solid var(--line);padding:3px 2px}details.more td:last-child{text-align:right}
+.fac{font-size:12px;border-top:1px dashed var(--line);padding:4px 0}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:14px 6px}
+.modal{position:fixed;inset:0;background:#0008;display:none;z-index:50;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:18px 22px;position:relative}
+.mbox h2{margin:0 0 8px;font-size:18px}.mbox h3{font-size:14.5px;margin:16px 0 4px}.mbox p,.mbox li{font-size:13.5px}
+.mbox table{width:100%;border-collapse:collapse;font-size:13px}.mbox th,.mbox td{border:1px solid var(--line);padding:5px 7px;text-align:left}.mbox th{background:#eef2f8}
+.mbox .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:10px 16px 18px}
+footer a{color:inherit}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.mapbox{height:62vh;min-height:380px}.side{max-height:none}.steps{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+ <div><h1>필수의료 접근성 지도</h1><p>우리 지역에서 응급실·분만 병원·소아 입원 병원까지 제시간에 갈 수 있을까? · 헬스맵 2024 · 전국 시·군·구 250곳</p></div>
+ <div class="hbtns"><button class="hbtn" id="b-help">사용법·용어 설명</button><a class="hbtn" href="eda_report.html">연구 개요·검정 결과 →</a></div>
+</header>
+<main>
+<section class="intro" id="intro">
+ <button class="x" id="intro-x" aria-label="안내 닫기">×</button>
+ <h2>이 지도는 무엇을 보여주나요?</h2>
+ <p>응급·분만·소아 의료기관까지 <b>기준 시간 안에 갈 수 있는 주민 비율</b>을 점수(0~100점)로 바꿔 시·군·구별로 보여줍니다. <b>색이 진할수록 점수가 낮은</b>, 즉 제때 병원에 가기 어려운 주민이 많은 지역입니다.</p>
+ <div class="steps">
+  <div class="step"><b><span class="n">1</span>분야 고르기</b>오른쪽에서 응급·분만·소아 중 보고 싶은 분야를 누르세요. 여러 개도 됩니다.</div>
+  <div class="step"><b><span class="n">2</span>색 보기</b>진한 지역일수록 접근성이 낮습니다. 여러 분야를 고르면 <b>70점 미만인 분야 수</b>로 칠해집니다.</div>
+  <div class="step"><b><span class="n">3</span>지역 누르기</b>지도를 누르거나 검색하면 그 지역의 점수와 전국 비교가 오른쪽에 나옵니다.</div>
+ </div>
+</section>
+<div class="grid">
+ <div class="mapbox" id="mapbox"><div id="slot" style="width:100%;height:100%"></div>
+  <div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="zrst" style="font-size:11px" aria-label="전체 보기">전체</button></div>
+  <div class="legend" id="legend"></div><div class="tip" id="tip"></div></div>
+ <div class="side">
+  <div class="panel"><h3>① 분야</h3>
+   <div class="fbtns" id="fbtns"></div>
+   <div class="hint" id="fhint"></div></div>
+  <div class="panel"><h3>② 보기 옵션</h3>
+   <div class="seg" id="grp"><button data-g="all" aria-pressed="true">전국</button><button data-g="metro" aria-pressed="false">수도권</button><button data-g="non" aria-pressed="false">비수도권</button></div>
+   <label class="opt"><input type="checkbox" id="o-use"><span>이용률 함께 보기<small>기준 시간 안의 병원을 실제로 이용한 비율. 켜면 '가까운데 이용은 낮은 지역'이 빗금으로 표시됩니다.</small></span></label>
+   <label class="opt"><input type="checkbox" id="o-off"><span>정부 지정 의료취약지 표시<small>보건복지부 지정 명단(점선 테두리). 점수와 기준이 달라 다를 수 있어요.</small></span></label>
+   <input type="search" id="q" list="dl" placeholder="지역 검색 (예: 인제군)" aria-label="지역 검색"><datalist id="dl"></datalist>
+  </div>
+  <div class="panel kpi" id="kpi"></div>
+  <div id="card"><div class="card empty">지도에서 시·군·구를 누르면<br>그 지역의 분야별 점수가 여기에 나옵니다.</div></div>
+ </div>
+</div>
+</main>
+<footer>대학 수업 조별 과제(P실무 4조) · 정부 공식 사이트가 아닙니다 · 자료: 국립중앙의료원 헬스맵 2024, 시군구 간 입원 유출입 2023, 보건복지부 의료취약지 지정 명단 · 경계: 통계청 SGIS 기반 행정동 경계(2023.12.31) · <a href="eda_report.html">연구 개요·검정 결과</a></footer>
+
+<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="help-t"><div class="mbox">
+ <button class="x" id="help-x" aria-label="닫기">×</button>
+ <h2 id="help-t">사용법과 용어 설명</h2>
+ <h3>이 지도의 목적</h3>
+ <p>필수의료(응급·분만·소아)에 제때 닿을 수 있는지가 지역마다 얼마나 다른지 한눈에 보여주기 위한 지도입니다. 수도권과 비수도권, 분야 간 차이를 지도에서 확인하고, 통계 검정 결과는 <a href="eda_report.html">연구 개요·검정 결과</a> 페이지에 따로 정리했습니다.</p>
+ <h3>점수 읽는 법</h3>
+ <p><b>점수 = 100 − 접근성취약인구율(%)</b>. 접근성취약인구율은 기준 시간 안에 해당 의료기관에 갈 수 없는 주민의 비율입니다(국립중앙의료원 헬스맵).</p>
+ <table><tr><th>분야</th><th>기준 의료기관</th><th>기준 시간</th><th>대상 주민</th></tr>
+ <tr><td>응급</td><td>지역응급의료센터</td><td>30분 (자가용)</td><td>전체 주민</td></tr>
+ <tr><td>분만</td><td>분만가능기관 (연 분만 50건 이상 또는 분만취약지 지원 기관)</td><td>60분 (자가용+대중교통)</td><td>15–49세 여성</td></tr>
+ <tr><td>소아</td><td>2차 소아의료기관 (소아청소년과 연 입원 50건 이상 병원급)</td><td>60분 (자가용+대중교통)</td><td>0–19세</td></tr></table>
+ <p>분야마다 기준 시간과 대상 주민이 달라 <b>점수끼리 같은 잣대로 비교할 수는 없습니다.</b></p>
+ <h3>색과 등급</h3>
+ <ul><li>한 분야만 고르면: 점수 구간별 색. <b>진할수록 점수가 낮음</b>(30점 미만이 가장 진함).</li>
+ <li><b>70점 미만 = 취약</b>으로 봅니다. 주민 30% 이상이 기준 시간 안에 갈 수 없다는 뜻으로, 정부 의료취약지의 '접근 불가 인구 30% 이상' 기준과 같습니다. 90점 이상은 양호, 70~89점은 보통.</li>
+ <li>여러 분야를 고르면: 고른 분야 중 <b>70점 미만인 분야가 몇 개인지</b>로 칠합니다(0개 = 흐림, 많을수록 진함). 위쪽 요약에 '하나라도 취약한 지역'의 비율이 나옵니다.</li></ul>
+ <h3>이용률 함께 보기</h3>
+ <ul><li><b>기준시간 내 이용률</b>: 그 지역 주민의 입원 중 기준 시간 안의 병원에서 받은 비율(헬스맵, 입원 재원일수 기준).</li>
+ <li><b>관내 이용률</b>: 주민이 자기 시·군·구 안에서 입원한 비율.</li>
+ <li><b>주황 빗금</b>: 접근은 양호(70점 이상)한데 기준시간 내 이용률이 30% 미만인 지역. 왜 그런지는 이 자료만으로 알 수 없습니다.</li>
+ <li><b>실제 입원한 지역</b>: 2023년 시·군·구 간 입원 유출입 자료로 계산한 주민들의 입원 지역(관내·같은 시도·다른 시도).</li></ul>
+ <h3>정부 지정 의료취약지</h3>
+ <p>보건복지부가 지정한 응급(2024.12, 98곳)·분만(2025년 기준, 108곳, A·B·C등급)·소아(2025년 기준, 22곳) 의료취약지입니다. 정부는 이동시간 외에 실제 이용률과 인구 규모도 보기 때문에 이 지도의 점수와 다를 수 있습니다.</p>
+ <h3>주의할 점</h3>
+ <ul><li>시·군·구 평균값이라 같은 지역 안의 동네별 차이는 보이지 않습니다. 개인의 상황을 뜻하지 않습니다.</li>
+ <li>점수는 '시간 안에 닿는 곳에 기관이 있는지'만 봅니다. 의사 수·대기 시간·진료 질은 반영되지 않습니다.</li>
+ <li>지역 카드의 '가까운 대체 의료기관'은 2023년 기관 목록과 직선거리로 추정한 값이라 실제 이동시간과 다릅니다.</li>
+ <li>전국·수도권·비수도권 평균은 시·군·구 단순평균입니다(인구 가중 아님).</li></ul>
+</div></div>
+
+<script type="application/json" id="dat">__DATA__</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('dat').textContent);
+var R=D.regions,P=D.paths,FAC=D.fac,codes=Object.keys(P);
+function $(id){return document.getElementById(id);}
+var FI=[
+ {k:'em',name:'응급',color:'#c62828',crit:'지역응급의료센터 30분 · 전체 주민',ramp:['#fdecea','#f9c5bf','#f1948a','#e0584f','#b71c1c','#6d1010']},
+ {k:'de',name:'분만',color:'#6a2a9a',crit:'분만가능기관 60분 · 15–49세 여성',ramp:['#f3e8fa','#dcc3ee','#be93d9','#9a5cbd','#6a2a9a','#3d1559']},
+ {k:'pe',name:'소아',color:'#0f857d',crit:'2차 소아의료기관 60분 · 0–19세',ramp:['#e3f6f4','#b5e6e1','#79cdc5','#35aaa0','#0f857d','#08504b']}];
+var BL=['100점','90~99점','70~89점','50~69점','30~49점','30점 미만'];
+var CNT={1:['#f2f4f7','#b42318'],2:['#f2f4f7','#f79009','#912018'],3:['#f2f4f7','#fec84b','#f04438','#7a271a']};
+var EL={em:[['vuln_er','응급의료기관 30분 기준 취약인구율(%)'],['vuln_reg60','권역응급의료센터 60분 기준 취약인구율(%)'],['dens','면적당 응급의료기관 수']],
+ de:[['vuln_ob','산부인과 개설 병원 60분 기준 취약인구율(%)'],['vuln_hr','권역모자의료센터 90분 기준 취약인구율(%)'],['births','분만 건수(건)'],['spec','인구 10만 명당 산부인과 전문의(명)'],['fert','가임여성 비율(%)'],['dens','면적당 분만가능기관 수']],
+ pe:[['spec','인구 10만 명당 소아청소년과 전문의(명)'],['kids','소아청소년 인구 비율(%)']]};
+var st={sel:[0],grp:'all',use:false,off:false},cur=null;
+function nn(v){return v!==null&&v!==undefined&&!isNaN(v);}
+function f1(v){return nn(v)?Number(v).toFixed(1):'자료 없음';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function sc(c,j){var v=R[c].vr[j];return nn(v)?100-v:null;}
+function bin(s){return s>=99.95?0:s>=90?1:s>=70?2:s>=50?3:s>=30?4:5;}
+function weak(c,j){var s=sc(c,j);return s!==null&&s<70;}
+function cnt(c){var n=0;st.sel.forEach(function(j){if(weak(c,j))n++;});return n;}
+function flag(c,j){var s=sc(c,j),t=R[c].tri[j];return s!==null&&nn(t)&&s>=70&&t<30;}
+function offi(c,j){return !!(R[c].off&&R[c].off[FI[j].k]);}
+function inG(r){return st.grp==='all'||(st.grp==='metro'?r.m===1:r.m===0);}
+function grade(s){return s>=90?['양호','b0']:s>=70?['보통','b1']:['취약','b2'];}
+function hav(a,b,c,d){var t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.asin(Math.sqrt(q));}
+/* 평균: g 2=전국 1=수도권 0=비수도권 */
+var AV=[0,1,2].map(function(j){return [0,1,2].map(function(g){var o={sc:[0,0],tri:[0,0],inn:[0,0]};
+ codes.forEach(function(c){var r=R[c];if(g!==2&&r.m!==g)return;var v={sc:sc(c,j),tri:r.tri[j],inn:r.inn[j]};for(var k in v)if(nn(v[k])){o[k][0]+=v[k];o[k][1]++;}});
+ return {sc:o.sc[1]?o.sc[0]/o.sc[1]:null,tri:o.tri[1]?o.tri[0]/o.tri[1]:null,inn:o.inn[1]?o.inn[0]/o.inn[1]:null};});});
+
+/* SVG 지도 */
+var bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;codes.forEach(function(c){var r=R[c];bx0=Math.min(bx0,r.x);by0=Math.min(by0,r.y);bx1=Math.max(bx1,r.x);by1=Math.max(by1,r.y);});
+var PAD=18,base={x:bx0-PAD,y:by0-PAD,w:bx1-bx0+2*PAD,h:by1-by0+2*PAD},vb={x:base.x,y:base.y,w:base.w,h:base.h};
+function vbs(){return vb.x+' '+vb.y+' '+vb.w+' '+vb.h;}
+var sv='<svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vbs()+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="시군구별 필수의료 접근성 지도"><defs>'
+ +'<pattern id="pfl" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2.4" height="2.4" fill="rgba(255,152,0,0.25)"/><line x1="1.2" y1="0" x2="1.2" y2="2.4" stroke="#e65100" stroke-width="1"/></pattern></defs><g id="gb">';
+codes.forEach(function(c){sv+='<path data-c="'+c+'" d="'+P[c]+'" fill="#eceff3" stroke="#8a93a3" stroke-width="0.45" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';});
+sv+='</g><g id="gfl" pointer-events="none"></g>'
+ +'<path d="'+D.sido+'" fill="none" stroke="#2b3245" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/>'
+ +'<g id="goff" pointer-events="none"></g>'
+ +'<g pointer-events="none"><path d="'+D.metro+'" fill="none" stroke="#fff" stroke-width="5" opacity=".75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="'+D.metro+'" fill="none" stroke="#1565c0" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>'
+ +'<path id="hl" d="" fill="none" stroke="#000" stroke-width="2.8" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/></svg>';
+$('slot').innerHTML=sv;
+var svg=$('svg'),gb=$('gb'),gfl=$('gfl'),goff=$('goff'),hl=$('hl'),tip=$('tip'),mapbox=$('mapbox'),U={};
+Array.prototype.forEach.call(gb.children,function(p){U[p.getAttribute('data-c')]=p;});
+function applyVB(){var mw=base.w/14,xw=base.w*1.2;if(vb.w<mw)vb.w=mw;if(vb.w>xw)vb.w=xw;vb.h=vb.w*base.h/base.w;
+ vb.x=Math.max(base.x-0.15*base.w,Math.min(base.x+1.15*base.w-vb.w,vb.x));vb.y=Math.max(base.y-0.15*base.h,Math.min(base.y+1.15*base.h-vb.h,vb.y));svg.setAttribute('viewBox',vbs());}
+function pt(e){var r=svg.getBoundingClientRect(),s=Math.min(r.width/vb.w,r.height/vb.h),ox=(r.width-vb.w*s)/2,oy=(r.height-vb.h*s)/2;return {x:vb.x+(e.clientX-r.left-ox)/s,y:vb.y+(e.clientY-r.top-oy)/s,s:s};}
+function zoomAt(px,py,f){vb.x=px-(px-vb.x)*f;vb.y=py-(py-vb.y)*f;vb.w=vb.w*f;applyVB();}
+$('zin').onclick=function(){zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.7);};
+$('zout').onclick=function(){zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.4);};
+$('zrst').onclick=function(){vb={x:base.x,y:base.y,w:base.w,h:base.h};applyVB();};
+svg.addEventListener('wheel',function(e){e.preventDefault();var p=pt(e);zoomAt(p.x,p.y,e.deltaY<0?0.82:1.22);},{passive:false});
+var drag=null,moved=false;
+svg.addEventListener('pointerdown',function(e){if(e.button)return;drag={cx:e.clientX,cy:e.clientY,vx:vb.x,vy:vb.y,s:pt(e).s};moved=false;});
+window.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;if(!moved&&Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){vb.x=drag.vx-dx/drag.s;vb.y=drag.vy-dy/drag.s;applyVB();}});
+window.addEventListener('pointerup',function(){drag=null;});
+svg.addEventListener('click',function(e){if(moved){moved=false;return;}var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(c)select(c,false);});
+svg.addEventListener('mousemove',function(e){if(drag&&moved){tip.style.display='none';return;}var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c){tip.style.display='none';return;}
+ var r=R[c],h='<b>'+esc(r.f)+'</b>';st.sel.forEach(function(j){var s=sc(c,j);h+='<br>'+FI[j].name+' '+(s===null?'자료 없음':s.toFixed(1)+'점 · '+grade(s)[0]);if(st.use&&nn(r.tri[j]))h+=' · 이용률 '+r.tri[j].toFixed(1)+'%';});
+ if(st.sel.length>1)h+='<br>70점 미만 분야 '+cnt(c)+'개';
+ var br=mapbox.getBoundingClientRect(),x=e.clientX-br.left+14,y=e.clientY-br.top+14;if(x>br.width-270)x-=285;if(y>br.height-110)y-=95;tip.innerHTML=h;tip.style.left=x+'px';tip.style.top=y+'px';tip.style.display='block';});
+svg.addEventListener('mouseleave',function(){tip.style.display='none';});
+
+/* 그리기 */
+function color(c){var k=st.sel.length;if(k===1){var s=sc(c,st.sel[0]);return s===null?'#cfd4dc':FI[st.sel[0]].ramp[bin(s)];}
+ for(var i=0;i<k;i++)if(sc(c,st.sel[i])===null)return '#cfd4dc';return CNT[k][cnt(c)];}
+function draw(){var fl='',of='';
+ codes.forEach(function(c){var r=R[c],g=inG(r);U[c].setAttribute('fill',color(c));U[c].style.opacity=g?1:0.13;
+  if(!g)return;
+  if(st.use&&st.sel.some(function(j){return flag(c,j);}))fl+='<path d="'+P[c]+'" fill="url(#pfl)" stroke="#e65100" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  if(st.off&&st.sel.some(function(j){return offi(c,j);}))of+='<path d="'+P[c]+'" fill="none" stroke="#101828" stroke-width="2" stroke-dasharray="4 2.5" vector-effect="non-scaling-stroke"/>';});
+ gfl.innerHTML=fl;goff.innerHTML=of;legend();kpi();renderCard();}
+function legend(){var k=st.sel.length,h;
+ if(k===1){var f=FI[st.sel[0]];h='<div class="t">'+f.name+' 접근성 점수 <span style="font-weight:400;color:#667085">(진할수록 낮음)</span></div><div class="lrow">';
+  for(var i=0;i<6;i++)h+='<span><span class="sw" style="background:'+f.ramp[i]+'"></span>'+BL[i]+'</span>';h+='</div>';}
+ else{h='<div class="t">'+st.sel.map(function(j){return FI[j].name;}).join('·')+' 중 70점 미만 분야 수</div><div class="lrow">';
+  for(var n=0;n<=k;n++)h+='<span><span class="sw" style="background:'+CNT[k][n]+'"></span>'+n+'개'+(n===0?' (모두 70점 이상)':'')+'</span>';h+='</div>';}
+ h+='<div class="lrow">'+(st.use?'<span><span class="sw fl"></span>접근 양호·이용률 30% 미만</span>':'')+(st.off?'<span><span class="sw off"></span>정부 지정 의료취약지</span>':'')+'<span><span class="ln"></span>수도권 경계</span></div>';
+ $('legend').innerHTML=h;}
+function kpi(){var k=st.sel.length,h='',nm=st.sel.map(function(j){return FI[j].name;}).join('·');
+ function grpCnt(test){var o=[0,0,0,0];codes.forEach(function(c){var r=R[c];o[2]++;if(r.m)o[1]++;else o[0]++;if(test(c)){o[3]++;r.m?o[1+0]:0;}});return o;}
+ function share(test){var a={n:0,t:0},m={n:0,t:0},n={n:0,t:0};codes.forEach(function(c){var r=R[c],x=test(c)?1:0;a.n+=x;a.t++;(r.m?m:n).n+=x;(r.m?m:n).t++;});return {a:a,m:m,n:n};}
+ function pc(o){return (o.n*100/o.t).toFixed(0)+'%';}
+ if(k===1){var j=st.sel[0],A=AV[j],w=share(function(c){return weak(c,j);});
+  h='<div class="l">'+nm+' 접근성 점수 · 시·군·구 평균</div><div class="big">'+f1(A[2].sc)+'<small>점</small></div>'
+   +'<div class="s">수도권 <b>'+f1(A[1].sc)+'</b> · 비수도권 <b>'+f1(A[0].sc)+'</b></div>'
+   +'<div class="s">70점 미만(취약) 지역 <b>'+w.a.n+'곳</b> ('+pc(w.a)+') — 수도권 '+w.m.n+'곳 ('+pc(w.m)+') · 비수도권 '+w.n.n+'곳 ('+pc(w.n)+')</div>';}
+ else{var w2=share(function(c){return cnt(c)>0;}),d=[];for(var i=0;i<=k;i++)d.push(0);codes.forEach(function(c){d[cnt(c)]++;});
+  h='<div class="l">고른 '+k+'개 분야('+nm+') 중 하나라도 70점 미만인 지역</div><div class="big">'+pc(w2.a)+'<small>'+w2.a.n+'곳 / 250곳</small></div>'
+   +'<div class="s">수도권 <b>'+pc(w2.m)+'</b> ('+w2.m.n+'/'+w2.m.t+') · 비수도권 <b>'+pc(w2.n)+'</b> ('+w2.n.n+'/'+w2.n.t+')</div><div class="dist">';
+  for(i=0;i<=k;i++)h+='<span style="width:'+(d[i]*100/codes.length)+'%;background:'+CNT[k][i]+'" title="'+i+'개 '+d[i]+'곳"></span>';
+  h+='</div><div class="dlab">';for(i=0;i<=k;i++)h+='<span><span class="sw" style="background:'+CNT[k][i]+'"></span>'+i+'개 '+d[i]+'곳</span>';h+='</div>';}
+ if(st.use){var u=share(function(c){return st.sel.some(function(j){return flag(c,j);});});h+='<div class="s" style="margin-top:5px">접근 양호·이용률 30% 미만 지역 <b>'+u.a.n+'곳</b> (수도권 '+u.m.n+' · 비수도권 '+u.n.n+')</div>';}
+ if(st.off){var o=share(function(c){return st.sel.some(function(j){return offi(c,j);});});h+='<div class="s">정부 지정 의료취약지 <b>'+o.a.n+'곳</b> (고른 분야 기준)</div>';}
+ $('kpi').innerHTML=h;}
+function nearest(k,r,n){var a=[];FAC[k].forEach(function(x){if(nn(x[3])&&nn(x[4]))a.push({x:x,d:hav(r.lat,r.lon,x[3],x[4])});});a.sort(function(p,q){return p.d-q.d;});return a.slice(0,n);}
+function block(c,j){var r=R[c],f=FI[j],s=sc(c,j),g=r.m,h='<div class="fb" style="border-left-color:'+f.color+'"><div class="nm" style="color:'+f.color+'">'+f.name+'</div><div class="cr">기준: '+f.crit+'</div>';
+ if(s===null)return h+'<div class="empty">자료 없음</div></div>';
+ var gr=grade(s),A=AV[j];
+ h+='<div class="score"><span class="v" style="color:'+f.color+'">'+s.toFixed(1)+'</span><span>점</span><span class="badge '+gr[1]+'">'+gr[0]+'</span>'+(st.off&&offi(c,j)?'<span class="chip k">정부 지정 취약지'+(f.k==='de'&&r.grade?' '+r.grade+'등급':'')+'</span>':'')+'</div>';
+ h+='<div class="bar"><i style="width:'+s+'%;background:'+f.color+'"></i><b style="left:'+A[2].sc+'%" title="전국 평균"></b></div>';
+ h+='<div class="cmp">주민 '+(100-s).toFixed(1)+'%가 기준 시간 안에 못 감 · 전국 평균 '+f1(A[2].sc)+'점, '+(g?'수도권':'비수도권')+' 평균 '+f1(A[g].sc)+'점</div>';
+ if(st.use){var t=r.tri[j],fl=r.fl&&r.fl[f.k];
+  h+='<div class="use"><table><tr><td>기준시간 내 이용률</td><td><b>'+f1(t)+'%</b> <span style="color:#667085">(전국 '+f1(A[2].tri)+')</span></td></tr><tr><td>관내 이용률</td><td><b>'+f1(r.inn[j])+'%</b> <span style="color:#667085">(전국 '+f1(A[2].inn)+')</span></td></tr></table>';
+  if(fl){h+='<div style="margin-top:5px">실제 입원한 지역 <span style="color:#667085">(2023, '+fl.t.toLocaleString()+'건)</span></div><div class="flbar"><span style="width:'+fl.in+'%;background:#344054"></span><span style="width:'+fl.sd+'%;background:#98a2b3"></span><span style="width:'+fl.ta+'%;background:#e08a3c"></span></div>'
+   +'<div style="color:#475467">관내 '+fl.in+'% · 같은 시도 '+fl.sd+'% · 다른 시도 '+fl.ta+'%</div>';
+   if(fl.top.length)h+='<div style="color:#475467">많이 간 곳: '+fl.top.map(function(x){return esc(R[x[0]]?R[x[0]].n:x[0])+' '+x[1]+'%';}).join(', ')+'</div>';}
+  h+='</div>';
+  if(flag(c,j))h+='<div class="note">가까운 기관은 있지만 기준 시간 안의 병원 이용은 '+f1(t)+'%에 그칩니다. 이유(다른 지역 대형병원 이용, 기관의 실제 진료 여부 등)는 이 자료만으로 알 수 없습니다.</div>';}
+ var ev=(r.ev&&r.ev[f.k])||{},et='';EL[f.k].forEach(function(e){if(nn(ev[e[0]]))et+='<tr><td>'+e[1]+'</td><td>'+f1(ev[e[0]])+'</td></tr>';});
+ if(r.vr23&&nn(r.vr23[j]))et+='<tr><td>2023년 점수</td><td>'+(100-r.vr23[j]).toFixed(1)+'점</td></tr>';
+ h+='<details class="more"><summary>자세히 보기</summary><table>'+et+'</table>';
+ if(s<70){h+='<div style="margin-top:6px"><b>가까운 대체 의료기관</b> <span style="color:#667085">(2023 목록·직선거리 추정)</span></div>';nearest(f.k,r,3).forEach(function(o){h+='<div class="fac"><b>'+esc(o.x[0])+'</b> · '+esc(o.x[5]||'')+'<br>'+esc(o.x[1])+' · 직선 '+o.d.toFixed(1)+'km</div>';});}
+ return h+'</details></div>';}
+function renderCard(){var el=$('card');if(!cur){el.innerHTML='<div class="card empty">지도에서 시·군·구를 누르면<br>그 지역의 분야별 점수가 여기에 나옵니다.</div>';return;}
+ var r=R[cur],cx=r.ctx||{},k=st.sel.length;
+ var h='<div class="card"><div class="hd"><div><h2>'+esc(r.f)+'</h2><span class="chip '+(r.m?'m':'')+'">'+(r.m?'수도권':'비수도권')+'</span><span class="chip">인구 '+(nn(cx.pop)?Math.round(cx.pop).toLocaleString()+'명':'자료 없음')+'</span></div><button class="x" id="cx" aria-label="선택 해제">×</button></div>';
+ if(k>1){var w=st.sel.filter(function(j){return weak(cur,j);});h+='<div class="sum">고른 '+k+'개 분야 중 70점 미만: <b>'+w.length+'개</b>'+(w.length?' ('+w.map(function(j){return FI[j].name;}).join(', ')+')':'')+'</div>';}
+ st.sel.forEach(function(j){h+=block(cur,j);});
+ el.innerHTML=h+'</div>';$('cx').onclick=function(){cur=null;hl.setAttribute('d','');renderCard();};}
+function select(c,zoom){cur=c;hl.setAttribute('d',P[c]);if(zoom){var r=R[c],nw=Math.min(vb.w,base.w/4);vb.w=nw;vb.x=r.x-nw/2;vb.y=r.y-(nw*base.h/base.w)/2;applyVB();}renderCard();
+ if(window.innerWidth<=980)$('card').scrollIntoView({behavior:'smooth',block:'start'});}
+
+/* 컨트롤 */
+var fb='';FI.forEach(function(f,j){fb+='<button class="fbtn" data-j="'+j+'" aria-pressed="false" style="--c:'+f.color+'">'+f.name+'<small>'+(j===0?'30분':'60분')+'</small></button>';});$('fbtns').innerHTML=fb;
+function syncBtns(){Array.prototype.forEach.call($('fbtns').children,function(b){var j=+b.getAttribute('data-j'),on=st.sel.indexOf(j)>=0;b.setAttribute('aria-pressed',on);b.style.background=on?FI[j].color:'#fff';b.style.borderColor=on?FI[j].color:'#e3e7ee';});
+ $('fhint').innerHTML=st.sel.length>1?'여러 분야를 골랐습니다. 지도는 <b>70점 미만인 분야 수</b>로 칠해집니다.':'점수 = 기준 시간 안에 갈 수 있는 주민 비율. 여러 개를 누르면 함께 볼 수 있어요.';}
+$('fbtns').addEventListener('click',function(e){var b=e.target.closest('.fbtn');if(!b)return;var j=+b.getAttribute('data-j'),i=st.sel.indexOf(j);
+ if(i>=0){if(st.sel.length===1){$('fhint').innerHTML='<b>분야는 하나 이상 골라야 합니다.</b>';return;}st.sel.splice(i,1);}else{st.sel.push(j);st.sel.sort();}syncBtns();draw();});
+$('grp').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.grp=b.getAttribute('data-g');Array.prototype.forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b);});draw();});
+$('o-use').onchange=function(){st.use=this.checked;draw();};
+$('o-off').onchange=function(){st.off=this.checked;draw();};
+var byF={},dl='';codes.slice().sort(function(a,b){return R[a].f<R[b].f?-1:1;}).forEach(function(c){byF[R[c].f]=c;dl+='<option value="'+esc(R[c].f)+'"></option>';});$('dl').innerHTML=dl;
+function find(v){v=v.trim();if(!v)return null;if(byF[v])return byF[v];var m=codes.filter(function(c){return R[c].f.indexOf(v)>=0;});return m.length===1?m[0]:null;}
+$('q').addEventListener('input',function(){var c=byF[this.value.trim()];if(c)select(c,true);});
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){var c=find(this.value);if(c)select(c,true);}});
+/* 안내·도움말 */
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+if(store('eda-intro')==='0')$('intro').style.display='none';
+$('intro-x').onclick=function(){$('intro').style.display='none';store('eda-intro','0');};
+function help(on){$('help').classList.toggle('on',on);if(on)$('help-x').focus();}
+$('b-help').onclick=function(){help(true);};$('help-x').onclick=function(){help(false);};
+$('help').addEventListener('click',function(e){if(e.target===this)help(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')help(false);});
+syncBtns();draw();
+})();
+</script>
+</body></html>

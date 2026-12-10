@@ -1,5 +1,6 @@
 import sys,os,json; sys.path.insert(0,os.path.dirname(__file__))
 from build import frame
+import hm
 import numpy as np, pandas as pd
 from scipy import stats
 import statsmodels.api as sm, statsmodels.formula.api as smf
@@ -111,4 +112,4 @@ if __name__=='__main__':
     yr=int(sys.argv[1]); o,_=run(yr)
     import pprint; pprint.pprint({k:v for k,v in o.items() if k!='ex'},width=200)
     for e in o['ex']: print(e['f'],round(e['r2'],2),round(e['cv'],2),round(e['vif'],1),round(e['moran'],3),e['mp'],[(a,round(b,2),round(p,3)) for a,b,_,_,p in e['coef']],[(a,round(v)) for a,v in e['top']])
-    json.dump(o,open(f'{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/res{yr}.json','w'),ensure_ascii=False,default=float)
+    json.dump(o,open(os.path.join(hm.S,f'res{yr}.json'),'w'),ensure_ascii=False,default=float)
