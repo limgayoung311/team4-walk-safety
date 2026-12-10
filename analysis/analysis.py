@@ -20,7 +20,8 @@ def run(yr, seed=0):
         r=2*U/(len(a)*len(b))-1
         ct=[[ (a>=30).sum(), (a<30).sum()],[(b>=30).sum(),(b<30).sum()]]
         fp=stats.fisher_exact(ct)[1]
-        h1.append(dict(f=nm,mm=a.mean(),md=a.median(),nm_=b.mean(),nd=b.median(),c30=(int((a>=30).sum()),int((b>=30).sum())),z=((a==0).mean(),(b==0).mean()),r=r))
+        sw=(stats.shapiro(a).pvalue,stats.shapiro(b).pvalue)   # 설계서: 정규성 확인 후 비모수 검정
+        h1.append(dict(f=nm,sw=sw,s30=((a>=30).mean(),(b>=30).mean()),mm=a.mean(),md=a.median(),nm_=b.mean(),nd=b.median(),c30=(int((a>=30).sum()),int((b>=30).sum())),z=((a==0).mean(),(b==0).mean()),r=r))
         ps.append(p);fps.append(fp)
     for d,p,fp in zip(h1,holm(ps),holm(fps)): d['p']=p; d['fp']=fp
     out['h1']=h1
