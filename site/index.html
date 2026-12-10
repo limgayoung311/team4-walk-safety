@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지역별 필수의료 접근성 지도</title>
+<meta name="description" content="전국 시·군·구별 응급·분만·소아 의료 접근성과 지역필수의료법 안내 (대학 수업 과제)">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <h1>지역별 필수의료 접근성 지도</h1>
+      <p class="lead">응급실·분만실·소아과, 사는 곳에 따라 제때 갈 수 있을까?</p>
+    </div>
+    <div class="top-right">
+      <nav class="nav">
+        <a href="#map-sec">지도</a>
+        <a href="#law-sec">법·정책</a>
+        <a href="#data-sec">데이터·계산 방법</a>
+      </nav>
+      <div class="notice">대학 수업 조별 과제 · 정부 공식 사이트가 아닙니다</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ① 지역별 점수 -->
+<section id="map-sec" class="wrap">
+  <div class="sec-head">
+    <h2>① 지역별 점수</h2>
+    <p>분야를 고르고 지도에서 시·군·구를 누르세요. 점수는 <b>기준 시간 안에 그 병원에 갈 수 있는 주민 비율(%)</b>입니다. <span class="muted">(헬스맵 2024년 자료)</span></p>
+  </div>
+
+  <div class="map-grid">
+    <div class="map-box">
+      <div id="map" aria-label="전국 시·군·구 지도"></div>
+      <div class="legend" id="legend" aria-live="polite"></div>
+    </div>
+
+    <aside class="panel">
+      <fieldset class="filters">
+        <legend>분야 선택 (여러 개 가능) · 지역 찾기</legend>
+        <label class="chip"><input type="checkbox" value="em" checked> 응급</label>
+        <label class="chip"><input type="checkbox" value="bun" checked> 분만</label>
+        <label class="chip"><input type="checkbox" value="so" checked> 소아</label>
+        <span class="search">
+          <label for="q" class="sr">지역 검색</label>
+          <input id="q" list="region-list" placeholder="예: 인제군" autocomplete="off">
+          <datalist id="region-list"></datalist>
+        </span>
+      </fieldset>
+
+      <div id="card" class="card" aria-live="polite"></div>
+    </aside>
+  </div>
+
+  <details class="table-wrap">
+    <summary>전체 250개 시·군·구 표로 보기</summary>
+    <p class="muted small">정부 지정 취약 분야가 많은 순서, 같으면 가장 낮은 점수 순서입니다. 행을 누르면 지도에서 선택됩니다.</p>
+    <div class="table-scroll">
+      <table id="tbl">
+        <thead><tr><th>시·도</th><th>시·군·구</th><th class="num">응급</th><th class="num">분만</th><th class="num">소아</th><th class="num">정부 지정 분야</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<!-- ③ 법·정책 안내 -->
+<section id="law-sec" class="wrap">
+  <div class="sec-head">
+    <h2>② 지역필수의료법은 무엇을 바꾸나</h2>
+    <p>정식 이름은 「필수의료 강화 지원 및 <b>지역 간 의료격차 해소</b>를 위한 특별법」입니다. 2026년 3월 10일 공포, <b>2027년 3월 11일 시행</b>.</p>
+  </div>
+
+  <div class="law-grid">
+    <article class="box">
+      <h3>법 = 규칙, 정책 = 그 법으로 실제로 하는 일</h3>
+      <ul class="tight">
+        <li><b>목적(제1조)</b> 필수의료를 지역 안에서 완결되게 강화해 지역 간 의료격차를 줄이고, 모든 국민에게 필수의료를 보장.</li>
+        <li><b>필수의료(제2조)</b> 국민의 생명·건강과 직결되고 시급·중대해 국가가 챙겨야 한다고 <b>보건복지부장관이 정하는</b> 의료분야. 구체적인 분야 목록은 아직 발표되지 않았습니다.</li>
+        <li><b>진료협력체계(제10~12조)</b> 진료권마다 책임의료기관·거점의료기관·전문센터가 협력.</li>
+        <li><b>지역필수의사(제19조)</b> 일정 기간 지역의 필수의료 분야에서 일하는 의사 양성·지원.</li>
+        <li><b>필수의료취약지(제20조)</b> 공급·이용 실태, 자체충족률 등을 보고 지정하고 지원. 지정 기준은 시행규칙으로 정하는 중입니다.</li>
+        <li><b>지역필수의료 특별회계(제25~32조)</b> 2027년 1월 1일 신설.</li>
+      </ul>
+    </article>
+
+    <article class="box">
+      <h3>앞으로의 일정</h3>
+      <ol class="timeline">
+        <li><span>2026. 3. 10.</span>법 공포</li>
+        <li><span>2026. 7. 20.~8. 31.</span>시행령·시행규칙 입법예고</li>
+        <li><span>2027. 1. 1.</span>지역필수의료 특별회계 시작</li>
+        <li><span>2027. 3. 11.</span>법 시행</li>
+      </ol>
+      <p class="muted small">이 지도는 <b>법 시행 전(2024년 자료)</b>의 상황입니다. 어느 지역이 새 법의 지원을 받을지는 아직 정해지지 않았습니다.</p>
+    </article>
+  </div>
+
+  <article class="box budget">
+    <div class="budget-hero">
+      <div class="big">1조 2,614억 원</div>
+      <div>2027년 지역필수의료 특별회계 <span class="muted">(정부 예산안 총지출, 국회 심의 중)</span></div>
+    </div>
+    <div class="budget-grid">
+      <div class="bitem"><div class="who">시·도</div><b>지역 주도 의료공백 해소 3,605억</b><p>시·도가 지역 의료공백을 직접 진단하고 필요한 사업을 골라 추진 (신규)</p></div>
+      <div class="bitem"><div class="who">병원</div><b>지역 국립대병원·책임의료기관 강화 2,551억</b><p>지역 국립대병원을 수도권 상급종합병원 수준으로 육성, 필수진료과 의사 채용·유지 지원</p></div>
+      <div class="bitem"><div class="who">분만</div><b>고위험 산모·신생아 지원 307억</b><p>모자의료센터 산과·신생아 의사에게 특별수당 (서울 제외)</p></div>
+      <div class="bitem"><div class="who">의사</div><b>지역의사 양성 44억</b><p>서울 제외 32개 의대 지역의사전형 490명 학비 지원 + 10년 지역 근무 (신규)</p></div>
+      <div class="bitem"><div class="who">의사</div><b>지역필수의사제 99억</b><p>지역에서 5년 이상 일하기로 한 필수과 전문의에게 월 400만 원 지역근무수당</p></div>
+      <div class="bitem"><div class="who">의료취약지</div><b>시니어의사·AI 기본의료 164억</b><p>지방의료원·보건소의 60세 이상 의사 채용 지원, 의료취약지 의원 AI 지원</p></div>
+    </div>
+    <p class="muted small">출처: 국회예산정책처 「2027년도 예산안 위원회별 분석[보건복지위원회]」(2026.10) 11·13~18·173~245쪽. 정부 예산안 기준이라 국회 심의에서 바뀔 수 있습니다. 시·군·구별 배분액은 아직 정해지지 않았습니다.</p>
+  </article>
+</section>
+
+<!-- 데이터·계산 방법 -->
+<section id="data-sec" class="wrap">
+  <div class="sec-head">
+    <h2>데이터와 계산 방법</h2>
+  </div>
+
+  <div class="law-grid">
+    <article class="box">
+      <h3>점수는 이렇게 계산했습니다</h3>
+      <p class="formula">점수 = 100 − 접근성 취약인구율(%)<br><span>= 기준 시간 안에 그 병원에 갈 수 있는 주민 비율</span></p>
+      <p class="small">국립중앙의료원 헬스맵은 전국을 100m 칸으로 나눈 인구 자료 위에, 병원마다 기준 시간 안에 도착할 수 있는 구역을 그리고, 그 밖에 사는 사람의 비율(접근성 취약인구율)을 계산합니다. 우리 조는 이 값을 100에서 빼서 «높을수록 좋은» 점수로 바꿨습니다.</p>
+      <table class="def">
+        <thead><tr><th>분야</th><th>기준 병원</th><th>시간</th><th>대상 인구</th><th>이동</th></tr></thead>
+        <tbody>
+          <tr><td>응급</td><td>지역응급의료센터 (보조: 권역응급의료센터 60분)</td><td>30분</td><td>전체</td><td>자가용</td></tr>
+          <tr><td>분만</td><td>연 분만 50건 이상 또는 분만취약지 지원 병원</td><td>60분</td><td>15~49세 여성</td><td>자가용+대중교통</td></tr>
+          <tr><td>소아</td><td>소아청소년과 입원 연 50건 이상 병원</td><td>60분</td><td>0~19세</td><td>자가용+대중교통</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="box">
+      <h3>읽을 때 주의할 점</h3>
+      <ul class="tight">
+        <li>점수는 <b>우리 조가 계산한 값</b>이며 정부 공식 점수가 아닙니다.</li>
+        <li>100점은 «시간 안에 닿는 곳에 그 병원이 있다»는 뜻일 뿐, 의사 수·대기 시간·진료 질은 반영되지 않습니다.</li>
+        <li>분야마다 대상 인구가 달라서 <b>평균은 내지 않았습니다.</b> 부족한 분야가 다른 분야에 가려지기 때문입니다.</li>
+        <li><b>«정부 지정 취약지»</b> 표시는 점수로 계산한 것이 아니라 정부가 발표한 명단을 그대로 옮긴 것입니다. 그래서 점수와 다를 수 있습니다. 정부는 이동시간뿐 아니라 실제 이용률과 지역 인구도 봅니다. 분만취약지는 <b>A등급</b>(60분 안에 못 가는 여성 30% 이상 + 실제 이용률 30% 미만), <b>B등급</b>(둘 중 하나), <b>C등급</b>(분만실 운영에 필요한 인구 36,588명보다 적은 지역 또는 정부 분만 지원사업 지역)으로 나뉩니다. 예) 전남 고흥군·무안군은 분만 점수가 높지만 C등급, 충남 보령시는 권역응급센터가 멀어 응급 취약지입니다.</li>
+        <li>지도의 행정구역은 2024년 자료 기준입니다(인천 2026년 개편 전, 군위군은 대구).</li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="box">
+    <h3>자료와 출처</h3>
+    <table class="def src">
+      <thead><tr><th>자료</th><th>제공</th><th>기준</th><th>쓰임</th></tr></thead>
+      <tbody>
+        <tr><td>헬스맵 주제도 분석 지표(2019~2024)·지표정의서</td><td>국립중앙의료원</td><td>2024년</td><td>분야별 점수, 계산 방법</td></tr>
+        <tr><td>응급의료분야 의료취약지 지정 (보건복지부고시 제2024-261호)</td><td>보건복지부</td><td>2024. 12. 30.</td><td>정부 지정 응급 취약지 98곳</td></tr>
+        <tr><td>2026년 분만취약지 지원사업 안내 (보건복지부 공고 제2026-144호)</td><td>보건복지부</td><td>2025년 기준</td><td>정부 지정 분만 취약지 108곳(A 32·B 21·C 55)</td></tr>
+        <tr><td>2026년 의료취약지 소아청소년과 지원사업 공모 안내 (보건복지부 공고 제2026-145호)</td><td>보건복지부</td><td>2025년 기준</td><td>정부 지정 소아 취약지 22곳</td></tr>
+        <tr><td>시·군·구 경계 (vuski/admdongkor 가공)</td><td>통계청 SGIS · CC BY 4.0</td><td>2023. 12. 31.</td><td>지도</td></tr>
+        <tr><td>필수의료 강화 지원 및 지역 간 의료격차 해소를 위한 특별법</td><td>국가법령정보센터</td><td>2026. 3. 10.</td><td>법 안내</td></tr>
+        <tr><td>2027년도 예산안 위원회별 분석[보건복지위원회]</td><td>국회예산정책처</td><td>2026. 10.</td><td>특별회계 금액</td></tr>
+      </tbody>
+    </table>
+  </article>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    대학 수업 조별 과제 · 정부 공식 사이트가 아닙니다 · 점수는 국립중앙의료원 헬스맵(2024) 자료로 계산 ·
+    지도 경계: 통계청 SGIS / vuski/admdongkor (CC BY 4.0) · 지도 라이브러리: Leaflet
+  </div>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
