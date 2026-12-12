@@ -14,12 +14,37 @@ T=json.loads(t[t.index('{'):].split(';\n')[0])['regions']
 T={('27720' if k=='47720' else k):v for k,v in T.items()}
 assert set(T)==set(D['regions']),set(T)^set(D['regions'])
 
+# 의료 자원 지표(비교 창 '이용률 낮은 이유' 탭의 B 변수). 헬스맵 2024, hm.py가 만든 캐시를 그대로 읽는다.
+import pickle,csv
+H=pickle.load(open(os.path.join(A,'.cache','hm.pkl'),'rb'))
+QI={'sp':'인구 당 전체 전문의 수(급성기 의료기관)','ob':'인구 당 산부인과 전문의 수(급성기 의료기관)',
+    'pd':'인구 당 소아청소년과 전문의 수(급성기 의료기관)','gb':'인구 당 종합병원 병상 수',
+    'g300':'300병상 이상 종합병원 (60분) 접근성 취약 인구율','nicu':'신생아 중환자실 (90분) 접근성 취약 인구율'}
+SIDO={'강원특별자치도':'강원도','전북특별자치도':'전라북도'}
+def hkey(r): return ('대구광역시','군위군(2024)') if r['n']=='군위군' else (SIDO.get(r['s'],r['s']),r['n'])
+def hv(k,r):
+    v=H[QI[k]][2024].get(hkey(r))
+    return round(float(v),2) if isinstance(v,(int,float)) else None
+# 다른 시·군·구의 종합병원·상급종합병원에 입원한 비중(2023, 질환 전체). 지역2=거주지, 지역1=의료기관 소재지
+tot,big={},{}
+with open(os.path.join(REPO,'data','flows','유출입_요양종별.csv'),encoding='cp949') as f:
+    for x in csv.DictReader(f):
+        res,fac=x['지역2'],x['지역1']; res='27720' if res=='47720' else res; fac='27720' if fac=='47720' else fac
+        n=float(x['입원건수'] or 0); tot[res]=tot.get(res,0)+n
+        if x['중분류'] in ('상급종합병원','종합병원') and fac!=res: big[res]=big.get(res,0)+n
+
 R={}
 for c,r in D['regions'].items():
     o=T[c]['official']
     R[c]={k:r[k] for k in ['n','s','f','x','y','lat','lon','m','vr','tri','inn','ev','ctx','vr23','fl'] if k in r}
     R[c]['off']={'em':o['em'],'de':o['bun'],'pe':o['so']}
     if T[c].get('bun_grade'): R[c]['grade']=T[c]['bun_grade']
+    q={k:hv(k,r) for k in QI}
+    q['bo']=round(big.get(c,0)*100/tot[c],1) if tot.get(c) else None
+    q['bus']=(r.get('ctx') or {}).get('bus')
+    R[c]['q']=q
+miss={k:sum(1 for c in R if R[c]['q'][k] is None) for k in R[next(iter(R))]['q']}
+assert all(v<=5 for v in miss.values()),miss
 out={'regions':R,'paths':D['paths'],'sido':D['sido'],'metro':metro,'fac':D['fac'],'year':D['year']}
 js=json.dumps(out,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 tpl=open(os.path.join(A,'eda_map_template.html'),encoding='utf-8').read()
