@@ -3,7 +3,7 @@ sys.path.insert(0,os.path.dirname(__file__))
 import hm
 S=hm.S
 def site():
-    h=open(S+'/in/orig.html',encoding='utf-8').read()
+    h=open(hm.ORIG,encoding='utf-8').read()
     m=re.search(r'<script type="application/json" id="dat">(.*?)</script>',h,re.S)
     return h,json.loads(m.group(1)),m
 SIDO={'강원특별자치도':'강원도','전북특별자치도':'전라북도'}

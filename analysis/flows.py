@@ -5,7 +5,13 @@ from common import site,hm
 S=hm.S
 CODES={'em':16,'de':26,'pe':21}
 def load():
-    A=pd.read_pickle(S+'/flows.pkl'); _,D,_=site(); R=D['regions']
+    pk=os.path.join(S,'flows.pkl')
+    if os.path.exists(pk): A=pd.read_pickle(pk)
+    else:
+        import glob
+        A=pd.concat([pd.read_csv(f,dtype={'지역1':str,'지역2':str},encoding='cp949') for f in sorted(glob.glob(os.path.join(hm.FLOWS,'유출입_*.csv')))])
+        A.to_pickle(pk)
+    _,D,_=site(); R=D['regions']
     ll=pd.DataFrame({c:(R[c]['lat'],R[c]['lon']) for c in R},index=['lat','lon']).T
     sido={c:c[:2] for c in R}
     out={}

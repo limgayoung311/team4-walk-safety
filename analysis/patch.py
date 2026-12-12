@@ -35,9 +35,19 @@ html=re.sub(r'<header>.*?</header>','<header><h1>공공데이터 기반 필수�
 h1,h2,h3,h3r,it=res['h1'],res['h2'],res['h3'],res['h3r'],res['inter']
 rr=[d['r'] for d in h1]
 ITP='&lt;0.001' if it['p']<0.001 else '='+format(it['p'],'.3f')
-GMIN=f1(min(d['gap'] for d in h3)); GMAX=f1(max(d['gap'] for d in h3)); W0=f2(h2[0]['W'])
+W0=f2(h2[0]['W'])
+FSIG='·'.join(d['f'] for d in h1 if d['fp']<0.05) or '어느 분야도 아닌 경우'
+T0MIN=f1(min(d['t0'] for d in h3r)); T0MAX=f1(max(d['t0'] for d in h3r))
 OV=f'''<section class="tab" id="t-ov">
+<div class="box" style="background:#f6f8fc"><b>이 페이지의 위치.</b> 연구의 본체는 <b>가설 → 검증 모형 → 근거 문헌</b>이고, <a href="eda_map.html">시·군·구 접근성 지도</a>는 결과를 눈으로 훑어보는 탐색적 자료분석(EDA) 도구다. 검정 결과와 가설별 그림은 「검정 결과」 탭에 있다. <span class="note">(연구 설계서, 중간발표 정리 2026.12.03 기준)</span></div>
 <h2>01. 연구 배경</h2>
+<ol class="bg5">
+<li><b>정책이 이 세 분야를 우선 대상으로 삼았다.</b> 보건복지부 「필수의료 지원대책」(2023.1.31)은 중증·응급, 분만, 소아진료를 대상으로 전 국민이 골든타임 안에 거주지 인근에서 24시간 필수의료를 받는 체계를 목표로 한다. 응급은 '적기에 긴급하게 제공해야 하는 분야', 분만·소아는 '인구 감소로 적정 공급이 어려운 분야'로 구분한다.</li>
+<li><b>접근 시간이 길수록 결과가 나빠진다.</b> 응급의료 접근성은 환자 예후와 응급의료비 지출에 영향을 준다(김연진·이태진, 2020). 분만취약지 거주 여성은 유산율(4.6% vs 3.6%)과 부적절한 산전관리 비율(7.2% vs 4.4%)이 더 높았고(Kwak et al., 2019), 모자의료센터까지 거리가 먼 지역에서 사망 지표가 높았다(신한수 외, 2024; 모성사망비만 유의).</li>
+<li><b>공급이 줄고 지역별로 고르지 않다.</b> 분만의료기관은 2018~2021년 567곳 → 487곳(−14.1%), 소아청소년과 의원은 2017~2022년 3,308곳 → 3,247곳으로 줄었고, 소아청소년과 전공의 확보율은 68.2%(2020) → 27.5%(2022)로 떨어졌다(보건복지부, 2023). 분만 가능 병원이 없는 시군구가 77곳(약 30%)이라는 보고가 있다(김혜란 외, 2026). 비수도권만의 문제도 아니어서, 서울 동작구는 2018~2024년 의원급 분만 청구가 없었다(SBS Biz, 2026.10.01; 보조 근거).</li>
+<li><b>접근(잠재)과 이용(실현)은 다르다.</b> Penchansky &amp; Thomas(1981)는 접근을 다차원 개념으로, Guagliardo(2004)는 잠재적 접근과 실현된 접근을 구분했다. 곽미영 외(2016)는 취약지 지표를 접근성과 의료이용 두 축으로 확정했고, 정부의 분만취약지 기준도 60분 내 접근 불가 인구 30% 이상과 해당 기관 이용률 30% 미만을 함께 본다.</li>
+<li><b>연구 공백.</b> 시군구 250곳을 수도권/비수도권으로 나누고 응급·분만·소아를 같은 지표로 함께 비교한 국내 연구는 이번 문헌 탐색에서 확인하지 못했다(탐색 범위의 한계). 소아·응급은 시군구 단위 연구가 특히 적다(김연진·이태진, 2020은 16개 시·도 단위라 시군구 변수를 반영하지 못했다고 밝힘).</li></ol>
+<details><summary>발표 자료에 쓴 배경 근거 (필수의료 정의·분야별 사례)</summary>
 <div class="box"><b>필수의료의 정의.</b> 국민의 생명·건강과 직결되며 시급성·중대성에 따라 국가의 정책적 지원이 필요한 의료 <span class="note">(필수의료 강화 지원 및 지역 간 의료격차 해소를 위한 특별법 제2조·제3조; 보건복지부, 2023)</span>
 <div class="grid2" style="margin-top:10px"><div><b>법적 배경</b><br>지역필수의료법에 따라 구체적인 필수의료 분야는 보건복지부장관이 정한다 (2027년 3월 11일 시행 예정).</div>
 <div><b>선정 근거</b><br>법에 따른 세부 분야 확정 전이므로, 정부의 기존 의료취약지 관리 및 필수의료 지원대책을 근거로 <b>응급·분만·소아</b>를 선정했다.</div></div></div>
@@ -48,15 +58,12 @@ OV=f'''<section class="tab" id="t-ov">
 <div class="kv"><span>우수</span><b>26.5%</b></div><div class="kv"><span>양호</span><b>30.9%</b></div><div class="kv"><span>취약</span><b>33.3%</b></div><div class="note">정태욱 (2024), p.63 Table 5</div></div>
 <div class="box" style="border-top:4px solid var(--de)"><b style="color:var(--de)">분만의료</b><ul style="margin:6px 0 0;padding-left:18px"><li>안전한 분만 환경</li><li>분만진료의 지역 간 격차</li><li>고위험 임산부의 치료시설 접근성 부족</li></ul><div class="note">보건복지부 (2023), pp.3, 6</div></div>
 <div class="box" style="border-top:4px solid var(--pe)"><b style="color:var(--pe)">소아의료</b><div class="note">아동·청소년의 생존</div><div style="margin-top:6px">접근성취약인구율 <b>10%p 증가</b> 시<br>사망률 <b>8% 증가</b></div><div class="note">Kang et al. (2024), p.2 Table 1</div></div></div>
-<div class="box" style="background:#14213d;color:#fff">의료접근성은 환자의 건강과 생존에 관련되므로 <b>지역별·분야별 분석</b>이 필요하다.</div>
-<details><summary>추가 배경 근거 (발표 자료에는 없음 · 이전 버전 사이트 내용)</summary><ul style="font-size:13px">
-<li><b>공급 감소.</b> 분만의료기관은 2018~2021년 567곳에서 487곳으로(−14.1%), 소아청소년과 의원은 2017~2022년 3,308곳에서 3,247곳으로 줄었다(보건복지부, 2023). 김혜란 외(2026)는 2025년 기준 분만 가능 기관 348곳, 77개 시군구(약 30%)에 분만 가능 병원이 없다고 보고한다.</li>
-<li><b>접근성과 건강 결과.</b> 응급의료 접근성은 환자 예후와 응급의료비에 영향을 주고(김연진·이태진, 2020), 모자의료센터까지 거리가 먼 지역에서 사망 지표가 높았다(신한수 외, 2024). 소아청소년과 전문의는 인구 기준과 면적 기준의 불평등 정도가 크게 다르다(김은석, 2026).</li>
-<li><b>정책상 취약 기준.</b> 분만취약지는 60분 내 접근 불가 인구 30% 이상이면서 기준시간 내 이용률 30% 미만인 지역이다. 취약지 지표를 접근성과 의료이용 두 축으로 본 문헌은 곽미영 외(2016)이다.</li></ul></details>
+<div class="box" style="background:#14213d;color:#fff">의료접근성은 환자의 건강과 생존에 관련되므로 <b>지역별·분야별 분석</b>이 필요하다.</div></details>
 <h2>02. 연구 목적</h2>
 <div class="box"><b>지역별·분야별 접근성 격차를 검증한다</b><div class="note">분석 단위: 전국 시·군·구 | 연구 대상 분야: 응급·분만·소아</div>
 <div class="ov3" style="margin-top:8px"><div class="box"><b>01 지역 간 비교</b><br>수도권과 비수도권의 접근성취약인구율 차이 검증</div><div class="box"><b>02 분야 간 비교</b><br>세 분야의 접근성취약인구율 비교 및 상대적 취약 분야 확인</div><div class="box"><b>03 이용과의 관계</b><br>물리적 접근성과 기준시간 내 의료이용률 간 관련성 분석</div></div>
-<b>최종 목표</b> | 통계분석 결과를 지도와 그래프로 시각화하여 지역 의료격차를 직관적으로 전달</div>
+<b>탐색(선택 확장)</b> | 인구밀도·노인인구비율·재정자립도·의료기관 밀도 등 의료 공급·지역 요인과의 관련성 확인<br>
+<b>원칙</b> | 홍보가 아니라 검증 가능하고 재현 가능한 분석으로 문제의 크기와 양상을 근거로 보여 준다. 결과는 그래프와 지도로 전달한다.</div>
 <h2>03. 연구 지표 — 접근성의 조작적 정의</h2>
 <div class="box">접근성취약인구율을 분석 지표로 사용하고, 접근성 점수는 지도 표시용으로 변환한다 (정태욱, 2024의 응급 지표 변환 방식 참고).<div style="font-size:18px;font-weight:800;margin:8px 0">접근성 점수 = 100 − 접근성취약인구율(%)</div></div>
 {tbl(['분야','기준 시설','기준시간','대상 인구(분모)','이동수단','헬스맵 취약인구율 지표','기준시간 내 이용률 지표'],[
@@ -65,23 +72,27 @@ OV=f'''<section class="tab" id="t-ov">
 ['<b style="color:var(--pe)">소아</b>','2차 소아의료기관<br><span class="note">소아청소년과 연 입원 50건 이상 병원급 이상</span>','60분','소아청소년(0–19세)','자가용+대중교통','89. 소아청소년과가 개설된 병원(60분) 접근성 취약 인구율 (BBC04)','147. 소아청소년과(60분) TRI (CAC04)']])}
 <p class="note">※ 분야별 기준시간 및 대상 인구가 다르므로 동일한 이동시간의 비교는 아니다. 지표 정의는 「헬스맵 주제도 분석 지표정의서」 기준. 발표 자료의 '분만실'은 지표정의서상 '분만가능기관'에 해당한다.</p>
 <h2>04. 연구가설 및 검증 방법</h2>
-{tbl(['가설','검증 방법','시각화','결과 (헬스맵 2024, n=250)'],[
-['<b>H1.</b> 수도권과 비수도권 사이에 필수의료 접근성 차이가 있는가?<br>→ 세 분야(응급·분만·소아) 모두 수도권과 비수도권의 접근성취약인구율에 차이가 있다.','분야별 Mann-Whitney U (Holm 보정), 효과크기 rank-biserial r','수도권·비수도권 비교 그래프 및 지역별 지도',f'<span class="ok">세 분야 모두 지지</span> (Holm p&lt;0.001, r = {sg(min(rr),2)} ~ {sg(max(rr),2)})'],
-['<b>H2.</b> 응급·분만·소아 중 어느 분야가 상대적으로 취약한가?<br>→ 분야에 따라 접근성취약인구율에 차이가 있다. 가장 취약한 분야는 사후검정으로 도출한다.','Friedman 검정 + Wilcoxon 부호순위 사후검정 (Holm)','분야별 비교 그래프 및 분야별 색상 지도',f'<span class="ok">지지</span> · 응급 &gt; 분만 &gt; 소아 순으로 취약 (Kendall W={W0})'],
-['<b>H3.</b> 접근성이 높은 지역은 기준시간 내 의료이용률도 높은가?<br>→ 접근이 가능한 지역이라도 실제 이용률은 낮을 수 있다. 접근성과 이용률의 관계는 분야별로 다르다.','Spearman 상관 + 분야별 회귀(이용률 ~ 취약인구율 + 수도권, HC3) + 분야×취약율 상호작용','산점도 및 회귀선, 접근성과 이용률 비교',f'<span class="ok">지지</span> · 접근성 점수가 이용률보다 평균 {GMIN}~{GMAX}%p 높고, 기울기가 분야별로 다름(상호작용 p{ITP})']])}
+{tbl(['가설','검증 방법','보조·민감도 분석','결과 (헬스맵 2024, n=250)'],[
+['<b>H1.</b> 세 분야(응급·분만·소아) 모두 수도권과 비수도권의 접근성취약인구율에 차이가 있다.','분야별 Shapiro-Wilk 정규성 확인 → Mann-Whitney U, 다중비교 Holm 보정, 효과크기 rank-biserial r','취약인구율 30% 이상 시군구 비율을 Fisher 정확검정으로 비교 (Holm)',f'<span class="ok">세 분야 모두 지지</span> (Holm p&lt;0.001, r = {sg(min(rr),2)} ~ {sg(max(rr),2)}). 보조 Fisher 검정은 {FSIG}만 유의'],
+['<b>H2.</b> 분야에 따라 접근성취약인구율에 차이가 있다. 어느 분야가 가장 취약한지는 사후검정으로 도출한다(사전에 특정 분야를 가정하지 않음).','Friedman 검정(시군구 대응 반복측정) + Wilcoxon 부호순위 사후검정(Holm), Kendall W','응급 지표를 지역응급의료센터 30분 / 응급의료기관 30분 / 권역응급의료센터 60분으로 바꿔 결론 유지 여부 확인',f'<span class="ok">지지</span> · 응급 &gt; 분만 &gt; 소아 (Kendall W={W0}). <span class="warn">권역응급 60분 기준에선 분만이 가장 취약 → 순위는 응급 기준에 민감</span>'],
+['<b>H3.</b> 접근이 가능한 지역이라도 실제 이용률은 낮을 수 있다. 접근성과 이용률의 관계는 분야별로 다르다.','분야별 Spearman 상관 + 분야별 회귀(기준시간 내 이용률 ~ 취약인구율 + 수도권 여부, HC3 강건 표준오차), 분야 간 차이는 상호작용항(분야×취약인구율)으로 검정','취약인구율 0%인 시군구의 이용률 분포(기술통계). 척도가 달라 두 값의 차이는 직접 검정하지 않고 관계로 본다',f'<span class="ok">지지</span> · 취약 0% 시군구 이용률 평균 {T0MIN}~{T0MAX}%, 기울기가 분야별로 다름(상호작용 p{ITP})']])}
+<p class="note"><b>가설 설정 메모.</b> H3는 초안의 '실제 이용률과 접근성에 차이가 있다'를 '관계 분석'으로 바꿨다. 접근성(거주 인구 비율)과 이용률(환자 재원일수 비율)은 척도가 달라 대응 차이 검정의 해석이 어렵고, 관계와 분야별 이질성이 연구 질문에 더 직접적이기 때문이다.</p>
+<p class="note"><b>탐색(선택 확장).</b> 분야별 OLS(HC3)에 수도권 여부·인구밀도·노인인구비율·재정자립도·분야별 기관 밀도 등을 넣고 VIF로 다중공선성, 랜덤포레스트(5겹 교차검증)로 변수 중요도, 잔차 Moran's I로 공간자기상관을 확인한다. 분만실 유무별 비교(산모 개인 자료 필요)는 분만가능기관 없음/있음 시군구의 분만 취약인구율 비교로 대체한다.</p>
 <h2>05. 사용 데이터셋</h2>
 <p class="note" style="margin-top:0">분석 단위: 전국 250개 시·군·구 (수도권 77개 / 비수도권 173개)</p>
 {tbl(['데이터','내용','활용','가설','사이트 반영 상태'],[
 ['<a target="_blank" href="https://www.data.go.kr/data/15154171/fileData.do">국립중앙의료원 헬스맵</a>','지역별 모니터링 지표 (주제도 분석 지표 2019–2024)','접근성취약인구율, 기준시간 내 의료이용률','H1–H3','<span class="ok">반영 · 2024년 값</span>'],
 ['<a target="_blank" href="https://www.data.go.kr/data/15129688/fileData.do">SGIS 행정구역 경계</a>','시·군·구 경계 및 행정구역 코드','수도권 구분, 데이터 병합, 지도 구현','H1–H3','<span class="warn">지도 경계는 kr-admin-geojson 사용 중 (SGIS로 교체 필요)</span>'],
-['<a target="_blank" href="https://www.data.go.kr/data/15159865/fileData.do">보건복지부 고시·공고</a>','분야별 의료취약지 지정 명단','정부 지정 여부 표시 (보조 정보)','지도','<span class="warn">미반영 · 지정 명단 파일 필요</span>'],
+['<a target="_blank" href="https://www.data.go.kr/data/15159865/fileData.do">보건복지부 고시·공고</a>','분야별 의료취약지 지정 명단','정부 지정 여부 표시 (보조 정보)','지도','<span class="ok">반영 · 지도 툴팁·카드의 ✔</span> <span class="warn">(팀 data.js 명단 사용, 보건복지부 원본 명단과 대조 필요)</span>'],
 ['<a target="_blank" href="https://www.data.go.kr/data/15160285/fileData.do">의료기관 정보 · 분만 가능 기관 목록</a>','기관 유형 및 지역별 의료공급 자료','의료공급 요인 탐색 (선택 확장)','보조 분석','<span class="warn">2023년 목록 (지도 카드의 대체 기관)</span>']])}
-<h2>06. 구현 방식 — 가설 검증 결과의 시각화</h2>
-<div class="box">지역별·분야별 접근성 차이와 의료이용 양상을 확인하는 웹 지도 (「지도 EDA」 탭)<ul>
-<li><b>H1 지역 간 비교</b> — 수도권·비수도권 강조 보기, 수도권 경계선, 집단별 평균 표 (패널 ②)</li>
-<li><b>H2 분야 간 비교</b> — 응급·분만·소아 선택(복수 선택 시 분야별 점 표시), 분야별 점수 카드와 '분야 격차형' 표시 (패널 ①, 지역 카드)</li>
-<li><b>H3 접근성과 이용</b> — 접근성 점수와 기준시간 내 이용률 산점도(회귀선 포함, 패널 ④), '접근 양호·이용 저조' 지역 표시 (패널 ③)</li></ul>
-<span class="note">통계 검정은 별도 분석 코드로 수행하고, 웹 지도는 결과 확인에 활용한다.</span></div>
+<p class="note"><b>자료 주의.</b> 설계서의 자료표는 팀 공유 파일 「지역별 모니터링 지표.csv」를 출처로 적었고 기준연도를 미확인으로 두었다. 확인해 보니 이 CSV의 <code>기준연도</code> 열은 2023이고, 분만·소아 취약인구율은 헬스맵 엑셀의 2023년 값과 250곳 모두 같으며, 응급은 엑셀 2023년 값과도 50곳이 다르다. 이 보고서의 검정은 <b>헬스맵 주제도 분석 지표 2019–2024 엑셀의 2024년 값</b>으로 했다(CSV와는 분야별 110곳 이상 값이 다름). 의료취약지 명단·기관 목록·유출입은 2023년 기준이다. 분석 단위가 시군구라 생태학적 오류 때문에 인과로 해석하지 않으며, 평균은 인구 가중 없이 시군구 단순평균이다.</p>
+<h2>06. 가설별 시각화 — 무엇을 어떤 그림으로 보여 주나</h2>
+<p class="note" style="margin-top:0">모든 그림은 「검정 결과」 탭의 해당 가설 아래에 있다. 통계 검정은 분석 코드(<code>analysis/analysis.py</code>)로 하고, 지도는 개별 지역을 찾아보는 EDA 도구로 쓴다.</p>
+{tbl(['가설','그림이 답하는 질문','보고서 그림 (검정과 1:1 대응)','읽는 법','지도에서 확인'],[
+['<b>H1</b> 지역 간','수도권과 비수도권의 취약인구율 분포가 다른가? 차이는 얼마나 큰가?','H1-① 분야별 상자+점 그림 (수도권 / 비수도권, 30% 기준선)<br>H1-② 효과크기 r 점 그림 + 취약(30%↑) 시군구 비율 막대 (Fisher)','상자·점이 위에 있을수록 취약. r이 −1에 가까울수록 수도권이 일관되게 낮음. 막대 위 p가 굵으면 보조 검정도 유의','분야 1개 선택 → 색(점수 낮을수록 진함)과 파란 수도권 경계선, 요약의 수도권·비수도권 평균'],
+['<b>H2</b> 분야 간','어느 분야가 가장 취약한가? 같은 시군구 안에서도 그런가? 응급 기준을 바꾸면?','H2-① 세 분야 분포 상자 그림<br>H2-② 짝지은 비교 막대 (같은 시군구에서 어느 분야가 더 취약한 비율)<br>H2-③ 민감도: 응급 기준 3가지의 평균순위 점 그림','②는 진한 회색이 길수록 앞 분야가 더 취약. ③에서 가장 오른쪽 점이 가장 취약한 분야이며, 기준에 따라 바뀌면 결론이 민감하다는 뜻','분야 복수 선택 → 색 = 70점 미만인 분야 수, 요약의 ‘하나라도 70점 미만’ 비율'],
+['<b>H3</b> 접근–이용','접근이 좋아도 이용률이 낮은 곳이 있는가? 접근성과 이용률의 관계가 분야마다 다른가?','H3-① 분야별 산점도 (x 취약인구율, y 기준시간 내 이용률, 수도권/비수도권 회귀선)<br>H3-② 분야별 기울기와 95% CI (상호작용 검정)<br>H3-③ 취약 0% 시군구의 이용률 분포','①에서 x=0 세로줄의 점이 아래로 퍼질수록 ‘접근 가능·이용 저조’. ②에서 CI가 겹치지 않으면 분야별 관계가 다름. 차이(점수−이용률)는 척도가 달라 검정하지 않는다','‘이용률 함께 보기’ → 접근 양호(70점↑)·이용률 30% 미만 지역 주황 빗금, 지역 카드의 실제 입원 지역(유출입)'],
+['탐색','공급·지역 요인 중 무엇이 취약인구율과 관련되나?','영향요인 회귀 계수표 · RF 변수 중요도 (부록)','계수 부호와 CI. VIF가 크면 해당 계수는 해석하지 않음','—']])}
 <h2>07. 참고문헌</h2>
 <div class="box"><ol style="font-size:13px">
 <li>필수의료 강화 지원 및 지역 간 의료격차 해소를 위한 특별법, 법률 제21439호 (2026), 제2조·제3조.</li>
@@ -89,7 +100,11 @@ OV=f'''<section class="tab" id="t-ov">
 <li>정태욱. (2024). 지역 응급의료체계 자원과 접근성이 병원 밖 급성심정지 환자의 응급실 내원 직후 사망에 미치는 영향. 한국산학기술학회논문지, 25(3), 55–72. <a target="_blank" href="https://doi.org/10.5762/KAIS.2024.25.3.55">https://doi.org/10.5762/KAIS.2024.25.3.55</a></li>
 <li>Kang, M., Choe, Y. J., Min, H. S., Kim, S., &amp; Choe, S.-A. (2024). Timely access to secondary pediatric services in Korea: A key to reducing child and adolescent mortality. <i>Epidemiology and Health, 46</i>, e2024059. <a target="_blank" href="https://doi.org/10.4178/epih.e2024059">https://doi.org/10.4178/epih.e2024059</a></li>
 <li>국립중앙의료원. 헬스맵 주제도 분석 지표정의서 (2026.05.27) 및 주제도 분석 지표 2019–2024 (0825 수정본).</li></ol>
-<details><summary>추가 참고문헌 (발표 자료 외)</summary><ol style="font-size:13px">
+<details open><summary>연구 설계서 배경 문헌</summary><ol style="font-size:13px">
+<li>Penchansky, R., &amp; Thomas, J. W. (1981). The concept of access: Definition and relationship to consumer satisfaction. <i>Medical Care, 19</i>(2), 127–140.</li>
+<li>Guagliardo, M. F. (2004). Spatial accessibility of primary care: Concepts, methods and challenges. <i>International Journal of Health Geographics, 3</i>, 3.</li>
+<li>Kwak et al. (2019). 분만취약지 거주 여성의 유산율·산전관리 비교. <span class="warn">(전체 서지 정보 보완 필요)</span></li>
+<li>SBS Biz (2026.10.01). 서울 동작구 의원급 분만 청구 부재 보도. <span class="note">(보조 근거)</span></li>
 <li>김연진, 이태진 (2020). 지역별 응급의료 접근성이 환자의 예후 및 응급의료비 지출에 미치는 영향. 보건행정학회지 30(3):399-408. <a target="_blank" href="https://doi.org/10.4332/KJHPA.2020.30.3.399">링크</a></li>
 <li>신한수, 윤아리, 박주원, 서지우 (2024). 모자의료센터 접근성과 모자보건의료 지표와의 연관성. 보건사회연구 45(2):377-395. <a target="_blank" href="https://www.kihasa.re.kr/hswr/assets/pdf/1573/journal-45-2-377.pdf">링크</a></li>
 <li>김은석 (2026). 소아청소년과 전문의 분포의 이중 불평등. 보건행정학회지 36(2):229-245. <a target="_blank" href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003353575">링크</a></li>
@@ -100,6 +115,8 @@ OV=f'''<section class="tab" id="t-ov">
 html=re.sub(r'<section class="tab" id="t-ov">.*?</section>\n',lambda m:OV,html,flags=re.S)
 # ---------- 4. 데이터 탭 ----------
 ind23=frame(2023)
+from flows import load as _fl, summary as _fs
+_F,_=_fl(); RIC={k:_fs(_F[k])['관내'].reindex(ind23.index).corr(ind23['inn_'+k]) for k in ['em','de','pe']}
 em_site=[r for r in R.values()]
 DT=f'''<section class="tab" id="t-dt">
 <h2>데이터 변수 점검 (헬스맵 2024)</h2>
@@ -113,7 +130,7 @@ DT=f'''<section class="tab" id="t-dt">
 ['관내 이용률(RI)','헬스맵 191(지역응급의료센터 RI)·223(분만 RI)·218(소아청소년과 RI)','<span class="ok">결측 없음</span>'],
 ['설명변수','헬스맵 2: 인구밀도·노인인구비율·재정자립도·면적당 기관 수·인구당 전문의·가임여성/소아청소년 비율','<span class="ok">2024 결측 없음</span> · 도서산간 비율은 2023까지만 제공 → 지도 카드에 미사용'],
 ['지정병원(공급) 목록','기관정보.csv(응급 408곳), 분만가능 의료기관 목록(418곳), 소아(864곳)','<span class="warn">2023년 목록 그대로 · 지도 카드의 ’가까운 대체 의료기관’에만 사용. 2024 목록으로 교체 필요</span>'],
-['의료취약지 지정 명단','보건복지부 고시','<span class="warn">미반영 (발표 자료 05의 ’정부 지정 여부 표시’)</span>'],
+['의료취약지 지정 명단','팀 site/data/data.js (build_site_data.py, 의료취약지.csv 2023 기준)','<span class="ok">250/250 연결 · 지도 툴팁·카드에 ✔ 표시</span> · 군위 47720→27720 변환. <span class="warn">보건복지부 고시 원본과 대조 필요</span>'],
 ['기준 연도','헬스맵 주제도 분석 지표 2019–2024 (0825 수정)','<span class="ok">2024 확정</span> · 이동시간 기준 격자인구·요양기관 현황 2024.12, 이용률은 2024 청구(심사 ~2025.06)']])}
 <h2>이전 버전(2023)과의 차이</h2>
 <div class="box"><ul>
@@ -121,15 +138,16 @@ DT=f'''<section class="tab" id="t-dt">
 <li>2023→2024 시군구 평균 취약인구율: 응급 {f1(ind23.vr_em.mean())}→{f1(df.vr_em.mean())}%, 분만 {f1(ind23.vr_de.mean())}→{f1(df.vr_de.mean())}%, 소아 {f1(ind23.vr_pe.mean())}→{f1(df.vr_pe.mean())}% (같은 파일 기준).</li></ul></div>
 <h2>EDA 점검 메모</h2>
 <div class="box"><ul>
-<li>값이 0%인 시군구가 많아(수도권 {round(min(d['z'][0] for d in h1)*100)}~{round(max(d['z'][0] for d in h1)*100)}%) 정규성이 기각된다. 그래서 t-검정 대신 비모수 검정을 썼다.</li>
+<li>값이 0%인 시군구가 많아(수도권 {round(min(d['z'][0] for d in h1)*100)}~{round(max(d['z'][0] for d in h1)*100)}%) 분포가 0에 몰려 있다. Shapiro-Wilk 정규성 검정이 6개 집단(3분야×수도권/비수도권) 모두 기각되어(최대 p={max(max(d['sw']) for d in h1):.1e}) t-검정 대신 비모수 검정을 썼다.</li>
+<li>관내 이용률(RI): 유출입 행렬(2023)로 다시 계산한 관내 입원 비율과 헬스맵 2023 RI의 상관은 응급 {RIC['em']:.3f}, 분만 {RIC['de']:.3f}, 소아 {RIC['pe']:.3f}이다. 설계서에는 응급 0.82로 적혀 있어, 설계서 계산에 쓴 응급 유출입 분류 기준(여기서는 지역응급의료센터 입원만)을 확인해 맞춰야 한다.</li>
 <li>2024년 자료도 250곳 전부에 값이 있어 '자료 없음' 사례는 없다. 지도 탭의 결측 처리는 실제 결측 데이터로 시험하지 못했다.</li>
-<li>분석 재현: <code>analysis_2024/analysis.py</code> (헬스맵 엑셀 → 시군구 병합 → H1~H3 → 회귀 → RF → 공간자기상관). 2023을 넣으면 이전 사이트의 분만·소아 결과가 재현된다.</li></ul></div>
+<li>분석 재현: <code>analysis/analysis.py</code> (헬스맵 엑셀 → 시군구 병합 → H1~H3 → 회귀 → RF → 공간자기상관). 2023을 넣으면 이전 사이트의 분만·소아 결과가 재현된다.</li></ul></div>
 </section>
 '''
 html=re.sub(r'<section class="tab" id="t-dt">.*?</section>\n',lambda m:DT,html,flags=re.S)
 # ---------- 5. 검정 결과 ----------
 P=lambda p:'&lt;0.001' if p<0.001 else f'{p:.3f}'
-h1rows=[[d['f'],f"{f1(d['mm'])} / {f1(d['md'])}",f"{f1(d['nm_'])} / {f1(d['nd'])}",f"{d['c30'][0]} / {d['c30'][1]}",f"{round(d['z'][0]*100)}% / {round(d['z'][1]*100)}%",P(d['p']),P(d['fp']),sg(d['r'],2)] for d in h1]
+h1rows=[[d['f'],f"{d['sw'][0]:.1e} / {d['sw'][1]:.1e}",f"{f1(d['mm'])} / {f1(d['md'])}",f"{f1(d['nm_'])} / {f1(d['nd'])}",f"{d['c30'][0]} / {d['c30'][1]}",f"{round(d['z'][0]*100)}% / {round(d['z'][1]*100)}%",P(d['p']),P(d['fp']),sg(d['r'],2)] for d in h1]
 m30=', '.join(n.split(' ',1)[1] if n.startswith('경기') else n.replace('인천광역시 ','인천 ') for n,_ in res['h1_metro30'])
 fsig=[d['f'] for d in h1 if d['fp']<0.05]; fns=[d for d in h1 if d['fp']>=0.05]
 FNS='·'.join(d['f']+'(Holm p='+format(d['fp'],'.3f')+')' for d in fns)
@@ -137,7 +155,7 @@ h2rows=[[d['g'],d['n'],f1(d['chi']),P(d['p']),f2(d['W']),' / '.join(f2(x) for x 
 h2prows=[[d['pair'],sg(d['md']),sg(d['mdd'],2),sg(d['r'],2),P(d['p'])] for d in res['h2p']]
 sens=res['sens']
 srows=[[s['lab'],f1(s['mean']),f1(s['chi']),P(s['p']),f2(s['W']),' / '.join(f2(x) for x in s['rk'])] for s in sens]
-h3rows=[[d['f'],f1(d['acc']),f1(d['tri']),f1(d['gap']),P(d['p']),f2(d['rho']),f"{f1(d['gm'])} / {f1(d['gn'])}",P(d['gp'])] for d in h3]
+h3rows=[[d['f'],f2(d['rho']),f1(d['tri']),f"{r['n0']}곳",f"{f1(r['t0'])} / {f1(r['t0m'])}",f"{(df[df['vr_'+k]==0]['tri_'+k]<30).sum()}곳"] for d,r,k in zip(h3,h3r,['em','de','pe'])]
 h3rrows=[[d['f'],f"{f2(d['b'])} ({f2(d['bl'])} ~ {f2(d['bh'])})",P(d['bp']),f"{f1(d['mb'])} ({f2(d['ml'])} ~ {f2(d['mh'])})",P(d['mp']),f2(d['r2']),d['n0'],f"{f1(d['t0'])} / {f1(d['t0m'])}"] for d in h3r]
 sl=it['sl']
 ems=[d for d in h3r if d['f']=='응급'][0]
@@ -145,7 +163,8 @@ cmp_rows=[]
 for k,nm in [('em','응급'),('de','분만'),('pe','소아')]:
     for g,gn in [(1,'수도권'),(0,'비수도권')]:
         a=ind23[ind23.m==g]['vr_'+k].mean(); b=df[df.m==g]['vr_'+k].mean(); cmp_rows.append([nm,gn,f1(a),f1(b),sg(b-a)])
-f_h1,f_h2,f_h3=figs.fig_h1(df),figs.fig_h2(df),figs.fig_h3(df,res)
+f_h1,f_h1b,f_h2,f_h2s,f_h3,f_h3b=figs.fig_h1(df),figs.fig_h1b(res),figs.fig_h2(df,res),figs.fig_h2s(res),figs.fig_h3(df,res),figs.fig_h3b(df,res)
+de23=res23['h1'][1]; em23=res23['h3r'][0]
 def exp_block(e):
     rows=''.join(f'<tr><td>{a}</td><td>{f2(b)}</td><td>{f2(l)} ~ {f2(h)}</td><td>{P(p)}</td></tr>' for a,b,l,h,p in e['coef'])
     top=', '.join(f'{a} {v:.0f}%' for a,v in e['top'])
@@ -155,30 +174,41 @@ DVP='&lt;0.001' if dv['p']<0.001 else '='+format(dv['p'],'.3f')
 RS=f'''<section class="tab" id="t-rs">
 <p class="x-note">모든 수치는 헬스맵 주제도 분석 지표 <b>2024년</b> 값, 시군구 n=250 (수도권 77 / 비수도권 173) 기준. p값은 양측 검정.</p>
 <h2>H1. 수도권 vs 비수도권</h2>
-{tbl(['분야','수도권 평균 / 중앙값','비수도권 평균 / 중앙값','30% 이상 시군구 수(수도/비수도)','0%인 시군구 비율','Mann-Whitney p (Holm)','30% 이상 비율 Fisher p (Holm)','rank-biserial r'],h1rows)}
-<img class="fig" alt="H1 분포" src="data:image/png;base64,{f_h1}">
-<p class="note">세 분야 모두 수도권의 취약인구율이 낮다(응급 r={sg(h1[0]['r'],2)}). 단, 수도권에도 응급 30% 이상인 곳이 {len(res['h1_metro30'])}곳 있다({m30}). 30% 이상 비율의 Fisher 검정은 {'·'.join(fsig) if fsig else '어느 분야도'} 유의하고, {FNS}는 유의하지 않았다. 2023년에는 분만도 유의했다(Holm p=0.028).</p>
+<p class="hyp">세 분야 모두 수도권과 비수도권의 접근성취약인구율에 차이가 있다.</p>
+{tbl(['분야','Shapiro-Wilk p (수도/비수도)','수도권 평균 / 중앙값','비수도권 평균 / 중앙값','30% 이상 시군구 수(수도/비수도)','0%인 시군구 비율','Mann-Whitney p (Holm)','30% 이상 비율 Fisher p (Holm)','rank-biserial r'],h1rows)}
+<figure><figcaption><b>그림 H1-①</b> 분야별 수도권·비수도권 분포. 점 = 시군구, 상자 = 사분위, ◆ = 평균, 점선 = 취약 기준 30%.</figcaption>
+<img class="fig" alt="H1 분포: 세 분야 모두 비수도권의 취약인구율 분포가 더 위에 있다" src="data:image/png;base64,{f_h1}"></figure>
+<figure><figcaption><b>그림 H1-②</b> 왼쪽: 효과크기 rank-biserial r (−1에 가까울수록 수도권이 일관되게 낮음). 오른쪽: 취약인구율 30% 이상 시군구 비율과 Fisher 보조검정(굵은 글씨 = 유의).</figcaption>
+<img class="fig" alt="H1 효과크기와 30% 이상 비율" src="data:image/png;base64,{f_h1b}"></figure>
+<p class="note">6개 집단 모두 정규성이 기각되어 Mann-Whitney U를 썼다. 세 분야 모두 수도권의 취약인구율이 낮다(응급 r={sg(h1[0]['r'],2)}로 가장 큼). 단, 수도권에도 응급 30% 이상인 곳이 {len(res['h1_metro30'])}곳 있다({m30}). 30% 이상 비율의 Fisher 검정은 {'·'.join(fsig) if fsig else '어느 분야도'} 유의하고, {FNS}는 유의하지 않았다. 2023년 값으로는 분만도 유의했다(Holm p={de23['fp']:.3f}).</p>
 <h3>2023 → 2024 집단별 평균 취약인구율(%) 변화</h3>
 {tbl(['분야','구분','2023','2024','변화(%p)'],cmp_rows)}
 <h2>H2. 분야 간 차이</h2>
+<p class="hyp">분야에 따라 접근성취약인구율에 차이가 있다. 가장 취약한 분야는 사후검정으로 도출한다.</p>
 {tbl(['집단','n','Friedman χ²(df=2)','p','Kendall W','평균순위 응급/분만/소아'],h2rows)}
 {tbl(['쌍(전체 n=250)','평균 차이(%p)','중앙값 차이(%p)','효과크기 r (짝지은 rank-biserial)','Wilcoxon p (Holm)'],h2prows)}
-<img class="fig" alt="H2 분포" src="data:image/png;base64,{f_h2}" style="max-width:620px">
-<p class="note">사후검정 결과 세 쌍 모두 유의하다. <b>가장 취약한 분야는 응급</b>이고 분만, 소아 순이다. 다만 응급만 30분 기준이고 분만·소아는 60분 기준이며 대상 인구도 달라, 결과는 응급 기준에 따라 달라진다.</p>
+<figure><figcaption><b>그림 H2</b> ① 세 분야 분포(◆ 평균). ② 같은 시군구 안에서 두 분야를 비교했을 때 어느 쪽이 더 취약한지의 비율 — Friedman·Wilcoxon이 보는 '짝지은' 비교를 그대로 그린 것.</figcaption>
+<img class="fig" alt="H2 분야별 분포와 짝지은 비교" src="data:image/png;base64,{f_h2}"></figure>
+<p class="note">사후검정 결과 세 쌍 모두 유의하다. 지역응급의료센터 30분 기준에서 <b>가장 취약한 분야는 응급</b>이고 분만, 소아 순이다. 분만 vs 소아는 같은 값(대부분 둘 다 0%)인 시군구가 많아 차이가 작다.</p>
 <h3>민감도: 응급 기준 대체</h3>
 {tbl(['응급 기준 대체','응급 평균 취약율(%)','Friedman χ²','p','W','평균순위 응급/분만/소아'],srows)}
-<p class="note">응급의료기관(30분) 기준에서는 응급 평균이 {f1(sens[0]['mean'])}%로 내려가 분만({f1(res['means']['de'])}%)보다 낮아지지만, 평균순위는 응급이 여전히 가장 높다. 권역응급의료센터(60분) 기준에서는 평균순위가 응급 {f2(sens[1]['rk'][0])}, 분만 {f2(sens[1]['rk'][1])}로 <b>분만이 가장 높아진다</b>. '응급이 가장 취약'하다는 결론은 지역응급의료센터 30분 기준에 의존한다.</p>
+<figure><figcaption><b>그림 H2-③</b> 응급 기준을 바꿨을 때 분야별 Friedman 평균순위. 가장 오른쪽 점이 가장 취약한 분야.</figcaption>
+<img class="fig" alt="H2 민감도 분석" src="data:image/png;base64,{f_h2s}" style="max-width:760px"></figure>
+<p class="note">응급의료기관(30분) 기준에서는 응급 평균이 {f1(sens[0]['mean'])}%로 내려가 분만({f1(res['means']['de'])}%)보다 낮아지지만, 평균순위는 응급이 여전히 가장 높다. 권역응급의료센터(60분) 기준에서는 평균순위가 응급 {f2(sens[1]['rk'][0])}, 분만 {f2(sens[1]['rk'][1])}로 <b>분만이 가장 높아진다</b>. 따라서 '분야 간 차이가 있다'는 H2는 세 기준 모두에서 유지되지만, '응급이 가장 취약'하다는 순위는 지역응급의료센터 30분 기준에 의존한다. 분야별 기준시간(30/60분)과 대상 인구가 달라 같은 이동시간 비교가 아니라는 점도 함께 밝힌다.</p>
 <h2>H3. 접근성과 실제 이용</h2>
-{tbl(['분야','접근성(100−취약율) 평균','기준시간내 이용률 평균','평균 격차(%p)','대응 Wilcoxon p (Holm)','Spearman ρ','격차 수도/비수도 평균','격차 비교 Mann-Whitney p'],h3rows)}
-{tbl(['분야','취약율 계수 b (95% CI, HC3)','p','수도권 계수 (95% CI)','p','R²','취약율 0% 시군구 수','그 지역 이용률 평균 / 중앙값'],h3rrows)}
+<p class="hyp">접근이 가능한 지역이라도 실제 이용률은 낮을 수 있다. 접근성과 이용률의 관계는 분야별로 다르다.</p>
+{tbl(['분야','Spearman ρ (접근성 점수, 이용률)','기준시간 내 이용률 평균(%)','취약인구율 0% 시군구','그 지역 이용률 평균 / 중앙값(%)','그중 이용률 30% 미만'],h3rows)}
+{tbl(['분야','취약율 계수 b (95% CI, HC3)','p','수도권 계수 (95% CI)','p','R²'],[r[:6] for r in h3rrows])}
 <p class="note">분야×취약율 상호작용 Wald χ²({it['df']})={f1(it['chi'])}, p={P(it['p'])} (시군구 군집 표준오차). 통합모형 기울기: 응급 {sg(sl['em'],2)}, 분만 {sg(sl['de'],2)}, 소아 {sg(sl['pe'],2)}</p>
-<img class="fig" alt="H3 산점도" src="data:image/png;base64,{f_h3}">
+<figure><figcaption><b>그림 H3-①</b> 취약인구율(x)과 기준시간 내 이용률(y). 점 = 시군구, 선 = 수도권 여부를 통제한 분야별 회귀선(수도권 파랑·비수도권 주황). x=0 세로줄의 점이 아래로 퍼질수록 '접근 가능하지만 이용 저조'.</figcaption>
+<img class="fig" alt="H3 산점도" src="data:image/png;base64,{f_h3}"></figure>
+<figure><figcaption><b>그림 H3-②·③</b> ② 분야별 회귀 기울기와 95% 신뢰구간(상호작용 검정). ③ 취약인구율 0%인 시군구의 이용률 분포(기술통계, 검정 아님).</figcaption>
+<img class="fig" alt="H3 기울기와 취약 0% 지역 이용률" src="data:image/png;base64,{f_h3b}"></figure>
 <div class="box"><ul>
-<li>접근성이 높은 지역일수록 이용률도 높다(Spearman {f2(min(d['rho'] for d in h3))}~{f2(max(d['rho'] for d in h3))}). 취약율이 1%p 오르면 기준시간 내 이용률이 약 {f2(min(-d['b'] for d in h3r))}~{f2(max(-d['b'] for d in h3r))}%p 낮아진다.</li>
-<li>취약율이 0%인 지역에서도 평균 이용률은 응급 {f1(h3r[0]['t0'])}%, 분만 {f1(h3r[1]['t0'])}%, 소아 {f1(h3r[2]['t0'])}%로 100%에 못 미친다. 응급은 기울기가 가장 완만하다(상호작용 유의).</li>
-<li>취약율을 같게 놓으면 분만·소아는 수도권의 이용률이 더 높다(+{f1(h3r[2]['mb'])}~+{f1(h3r[1]['mb'])}%p). 응급은 +{f1(ems['mb'])}%p로 유의하지 않았다(p={ems['mp']:.3f}; 2023년에는 유의).</li>
-<li>접근성−이용률 격차는 분만·소아에서 비수도권이 더 크지만, 응급은 수도권이 더 크다({f1(h3[0]['gm'])} vs {f1(h3[0]['gn'])}%p).</li>
-<li><b>해석 주의:</b> 취약인구율과 기준시간 내 이용률은 같은 기준시간·기관 정의에 기반한 지표라 기계적 상관이 있을 수 있다. 또 이용률의 분모는 입원 재원일수(실제 이용자)이고 취약인구율의 분모는 거주 인구라 단위가 다르다. 시군구 단위 분석이므로 개인 수준의 인과로 해석할 수 없다.</li></ul></div>
+<li>접근성이 좋은 지역일수록 이용률도 높다(Spearman {f2(min(d['rho'] for d in h3))}~{f2(max(d['rho'] for d in h3))}). 취약율이 1%p 오르면 기준시간 내 이용률이 약 {f2(min(-d['b'] for d in h3r))}~{f2(max(-d['b'] for d in h3r))}%p 낮아진다.</li>
+<li><b>접근 가능해도 이용은 낮을 수 있다.</b> 취약율이 0%인 시군구에서도 평균 이용률은 응급 {f1(h3r[0]['t0'])}%, 분만 {f1(h3r[1]['t0'])}%, 소아 {f1(h3r[2]['t0'])}%로 100%에 못 미치고, 일부는 30% 미만이다(그림 H3-③).</li>
+<li><b>관계는 분야별로 다르다.</b> 상호작용이 유의하고(p={P(it['p'])}), 응급의 기울기가 가장 완만하다. 취약율을 같게 놓으면 분만·소아는 수도권의 이용률이 더 높고(+{f1(h3r[2]['mb'])}~+{f1(h3r[1]['mb'])}%p), 응급은 +{f1(ems['mb'])}%p로 유의하지 않았다(p={ems['mp']:.3f}; 2023년 값으로는 p={em23['mp']:.3f}).</li>
+<li><b>해석 주의:</b> 접근성(거주 인구 비율)과 이용률(입원 재원일수 비율)은 척도가 달라 두 값의 차이는 검정하지 않았다. 지도의 '접근성 점수 − 이용률'은 지역을 훑어보기 위한 참고값이다. 두 지표는 같은 기준시간·기관 정의에 기반해 기계적 상관이 있을 수 있고, 시군구 단위 분석이라 개인 수준의 인과로 해석할 수 없다.</li></ul></div>
 <h2>부록 · 탐색: 영향요인 회귀 (발표 자료 외)</h2>
 {''.join(exp_block(e) for e in res['ex'])}
 <p class="note">인구밀도를 통제해도 수도권 계수는 양(+)이다. "수도권이라서 낮다"보다 "인구밀도가 높은 곳에서 낮다"가 더 정확한 해석이다. 분만 모형은 다중공선성이 커서(VIF {f1(res['ex'][1]['vif'])}) 기관 밀도 계수의 부호를 해석하면 안 된다. 기관밀도: 응급=면적당 응급의료기관, 분만=면적당 분만가능기관, 소아=면적당 종합병원. 공간자기상관은 시군구 중심점 기준 최근접 6곳 가중치로 계산했다(인접 경계 기준 아님).</p>
@@ -236,7 +266,7 @@ assert html.count('scatter();')>=3 and '2023 취약인구율' in html
 # footer
 html=re.sub(r'<footer>.*?</footer>','<footer>EDA 프로토타입 · 원자료: 국립중앙의료원 헬스맵 주제도 분석 지표 2019–2024(2024년 값 사용), 지표정의서(2026.05.27) · 기관 위치: 응급 기관정보·분만가능 의료기관 목록(2023) · 시군구 경계: kr-admin-geojson</footer>',html,flags=re.S)
 # CSS additions
-html=html.replace('</style>','.ov3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.ov3{grid-template-columns:1fr}}.ov3 .box{margin:0}\n.kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}\ncode{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:12px}\n</style>',1)
+html=html.replace('</style>','.ov3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.ov3{grid-template-columns:1fr}}.ov3 .box{margin:0}\n.kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}\ncode{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:12px}\n.hyp{margin:-4px 0 10px;padding:8px 12px;border-left:4px solid #14213d;background:#f6f8fc;font-weight:600}\nfigure{margin:14px 0}figcaption{font-size:13px;color:#475467;margin-bottom:6px}\n.bg5{padding-left:20px}.bg5 li{margin:0 0 8px;line-height:1.6}\n</style>',1)
 out=sys.argv[1]
 open(out,'w',encoding='utf-8').write(html)
 json.dump(res,open(S+'/res2024.json','w'),ensure_ascii=False,default=float)

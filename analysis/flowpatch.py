@@ -7,7 +7,15 @@ src,dst=sys.argv[1],sys.argv[2]
 html=open(src,encoding='utf-8').read()
 m=re.search(r'<script type="application/json" id="dat">(.*?)</script>',html,re.S); D=json.loads(m.group(1))
 F,R=load(); df=frame(2023)
-FR=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'flowres.json')))
+from scipy import stats
+TH={'em':20,'de':40,'pe':40}; FR={}
+for _k in ['em','de','pe']:
+    _d=F[_k]; _s=summary(_d); _t=_s.total
+    _s['far']=(_d[_d.km>TH[_k]].groupby('res').n.sum().reindex(_t.index).fillna(0)/_t*100)
+    _s['out']=100-df['tri_'+_k]; _z=_s[df['vr_'+_k].reindex(_s.index)==0]
+    _rt=stats.spearmanr(_z['타시도'],_z.out); _rs=stats.spearmanr(_z['서울'],_z.out)
+    FR[_k]=dict(n=len(_z),out=_z.out.mean(),far=_z.far.mean(),th=TH[_k],inn=_z['관내'].mean(),sido=_z['시도내타지역'].mean(),ta=_z['타시도'].mean(),seoul=_z['서울'].mean(),
+        rho_ta=_rt[0],p_ta=_rt[1],rho_se=_rs[0],p_se=_rs[1])
 for k in ['em','de','pe']:
     d=F[k]; s=summary(d)
     for c in D['regions']:
