@@ -16,7 +16,7 @@
 | `data/flows/` | 시군구 간 입원 유출입 2023 (cp949, 지역2=거주지, 지역1=의료기관 소재지) | 새 자료로 바꿀 때만 |
 | `data/processed/` | 사람이 보기 쉬운 결과표 (점수표, 가설검정 결과) | 생성물 |
 | `analysis/` | 분석·사이트 데이터 생성 코드 (EDA 재분석 코드는 `analysis/README.md`) | 예 |
-| `site/` | 사이트 (index.html · app.js · style.css) + EDA 프로토타입 HTML | 예 |
+| `site/` | 사이트: `eda_map.html`(지도, 첫 화면) · `eda_report.html`(연구 개요·검정 결과) — `analysis/build_map.py`로 생성. `index.html`은 지도로 이동, `v1.html`(+ app.js · style.css)은 이전 1차 버전 | 지도·보고서는 원본(`analysis/`)을 고친 뒤 다시 만들기 |
 | `site/data/data.js` | 지역별 점수·이용률·정부 지정 여부 + 지도 경계 | **아니요** — 스크립트로 생성 |
 | `site/data/stats.js` | H1~H3 통계 검정 결과 | **아니요** — 스크립트로 생성 |
 
@@ -42,7 +42,7 @@ py -3 analysis\analyze_hypotheses.py > data\processed\가설검정_결과.txt   
 
 ## 사이트 미리 보기
 
-`site/index.html`을 더블클릭해도 열립니다. 로컬 서버로 보려면:
+`site/eda_map.html`을 더블클릭해도 열립니다(`site/index.html`도 이 지도로 이동). 로컬 서버로 보려면:
 
 ```powershell
 py -3 -m http.server 8123 --directory site
