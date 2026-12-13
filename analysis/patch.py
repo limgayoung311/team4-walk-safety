@@ -103,7 +103,7 @@ OV=f'''<section class="tab" id="t-ov">
 <details open><summary>연구 설계서 배경 문헌</summary><ol style="font-size:13px">
 <li>Penchansky, R., &amp; Thomas, J. W. (1981). The concept of access: Definition and relationship to consumer satisfaction. <i>Medical Care, 19</i>(2), 127–140.</li>
 <li>Guagliardo, M. F. (2004). Spatial accessibility of primary care: Concepts, methods and challenges. <i>International Journal of Health Geographics, 3</i>, 3.</li>
-<li>Kwak et al. (2019). 분만취약지 거주 여성의 유산율·산전관리 비교. <span class="warn">(전체 서지 정보 보완 필요)</span></li>
+<li>Kwak, M. Y., Lee, S. M., Lee, T. H., Eun, S. J., Lee, J. Y., &amp; Kim, Y. (2019). Accessibility of prenatal care can affect inequitable health outcomes of pregnant women living in obstetric care underserved areas: A nationwide population-based study. <i>Journal of Korean Medical Science, 34</i>(1), e8. <a target="_blank" href="https://doi.org/10.3346/jkms.2019.34.e8">https://doi.org/10.3346/jkms.2019.34.e8</a></li>
 <li>SBS Biz (2026.10.01). 서울 동작구 의원급 분만 청구 부재 보도. <span class="note">(보조 근거)</span></li>
 <li>김연진, 이태진 (2020). 지역별 응급의료 접근성이 환자의 예후 및 응급의료비 지출에 미치는 영향. 보건행정학회지 30(3):399-408. <a target="_blank" href="https://doi.org/10.4332/KJHPA.2020.30.3.399">링크</a></li>
 <li>신한수, 윤아리, 박주원, 서지우 (2024). 모자의료센터 접근성과 모자보건의료 지표와의 연관성. 보건사회연구 45(2):377-395. <a target="_blank" href="https://www.kihasa.re.kr/hswr/assets/pdf/1573/journal-45-2-377.pdf">링크</a></li>
