@@ -29,7 +29,7 @@ D['year']=2024
 newjson=json.dumps(D,ensure_ascii=False,separators=(',',':'))
 html=html[:mm.start(1)]+newjson+html[mm.end(1):]
 # ---------- 2. header ----------
-html=html.replace('<title>필수의료 접근성 지역 격차 — EDA 프로토타입</title>','<title>필수의료 접근성 지역 격차 — EDA 프로토타입 (2024)</title>')
+html=html.replace('<title>필수의료 접근성 지역 격차 — EDA 프로토타입</title>','<title>필수의료 접근성 지역 격차</title>')
 html=re.sub(r'<header>.*?</header>','<header><h1>공공데이터 기반 필수의료 접근성의 지역 격차 분석</h1><p>응급·분만·소아 · 전국 시군구 250곳(수도권 77 / 비수도권 173) · 국립중앙의료원 헬스맵 2024 기준 · 김하림 · 오정은 · 임가영 · 정유정</p></header>',html,flags=re.S)
 # ---------- 3. 연구 개요 ----------
 h1,h2,h3,h3r,it=res['h1'],res['h2'],res['h3'],res['h3r'],res['inter']
@@ -83,9 +83,9 @@ OV=f'''<section class="tab" id="t-ov">
 {tbl(['데이터','내용','활용','가설','사이트 반영 상태'],[
 ['<a target="_blank" href="https://www.data.go.kr/data/15154171/fileData.do">국립중앙의료원 헬스맵</a>','지역별 모니터링 지표 (주제도 분석 지표 2019–2024)','접근성취약인구율, 기준시간 내 의료이용률','H1–H3','<span class="ok">반영 · 2024년 값</span>'],
 ['<a target="_blank" href="https://www.data.go.kr/data/15129688/fileData.do">SGIS 행정구역 경계</a>','시·군·구 경계 및 행정구역 코드','수도권 구분, 데이터 병합, 지도 구현','H1–H3','<span class="warn">지도 경계는 kr-admin-geojson 사용 중 (SGIS로 교체 필요)</span>'],
-['<a target="_blank" href="https://www.data.go.kr/data/15159865/fileData.do">보건복지부 고시·공고</a>','분야별 의료취약지 지정 명단','정부 지정 여부 표시 (보조 정보)','지도','<span class="ok">반영 · 지도 툴팁·카드의 ✔</span> <span class="warn">(팀 data.js 명단 사용, 보건복지부 원본 명단과 대조 필요)</span>'],
+['<a target="_blank" href="https://www.data.go.kr/data/15159865/fileData.do">보건복지부 고시·공고</a>','분야별 의료취약지 지정 명단','정부 지정 여부 표시 (보조 정보)','지도','<span class="ok">반영 · 지도 툴팁·카드의 ✔</span> · 응급 고시 제2024-261호(2024.12, 98곳), 분만 공고 제2026-144호(2025년 기준, 108곳), 소아 공고 제2026-145호(2025년 기준, 22곳)'],
 ['<a target="_blank" href="https://www.data.go.kr/data/15160285/fileData.do">의료기관 정보 · 분만 가능 기관 목록</a>','기관 유형 및 지역별 의료공급 자료','의료공급 요인 탐색 (선택 확장)','보조 분석','<span class="warn">2023년 목록 (지도 카드의 대체 기관)</span>']])}
-<p class="note"><b>자료 주의.</b> 설계서의 자료표는 팀 공유 파일 「지역별 모니터링 지표.csv」를 출처로 적었고 기준연도를 미확인으로 두었다. 확인해 보니 이 CSV의 <code>기준연도</code> 열은 2023이고, 분만·소아 취약인구율은 헬스맵 엑셀의 2023년 값과 250곳 모두 같으며, 응급은 엑셀 2023년 값과도 50곳이 다르다. 이 보고서의 검정은 <b>헬스맵 주제도 분석 지표 2019–2024 엑셀의 2024년 값</b>으로 했다(CSV와는 분야별 110곳 이상 값이 다름). 의료취약지 명단·기관 목록·유출입은 2023년 기준이다. 분석 단위가 시군구라 생태학적 오류 때문에 인과로 해석하지 않으며, 평균은 인구 가중 없이 시군구 단순평균이다.</p>
+<p class="note"><b>자료 주의.</b> 설계서의 자료표는 팀 공유 파일 「지역별 모니터링 지표.csv」를 출처로 적었고 기준연도를 미확인으로 두었다. 확인해 보니 이 CSV의 <code>기준연도</code> 열은 2023이고, 분만·소아 취약인구율은 헬스맵 엑셀의 2023년 값과 250곳 모두 같으며, 응급은 엑셀 2023년 값과도 50곳이 다르다. 이 보고서의 검정은 <b>헬스맵 주제도 분석 지표 2019–2024 엑셀의 2024년 값</b>으로 했다(CSV와는 분야별 110곳 이상 값이 다름). 기관 목록·유출입은 2023년 기준이고, 정부 지정 의료취약지 명단은 응급 2024.12, 분만·소아 2025년 기준이다. 분석 단위가 시군구라 생태학적 오류 때문에 인과로 해석하지 않으며, 평균은 인구 가중 없이 시군구 단순평균이다.</p>
 <h2>06. 가설별 시각화 — 무엇을 어떤 그림으로 보여 주나</h2>
 <p class="note" style="margin-top:0">모든 그림은 「검정 결과」 탭의 해당 가설 아래에 있다. 통계 검정은 분석 코드(<code>analysis/analysis.py</code>)로 하고, 지도는 개별 지역을 찾아보는 EDA 도구로 쓴다.</p>
 {tbl(['가설','그림이 답하는 질문','보고서 그림 (검정과 1:1 대응)','읽는 법','지도에서 확인'],[
@@ -130,7 +130,7 @@ DT=f'''<section class="tab" id="t-dt">
 ['관내 이용률(RI)','헬스맵 191(지역응급의료센터 RI)·223(분만 RI)·218(소아청소년과 RI)','<span class="ok">결측 없음</span>'],
 ['설명변수','헬스맵 2: 인구밀도·노인인구비율·재정자립도·면적당 기관 수·인구당 전문의·가임여성/소아청소년 비율','<span class="ok">2024 결측 없음</span> · 도서산간 비율은 2023까지만 제공 → 지도 카드에 미사용'],
 ['지정병원(공급) 목록','기관정보.csv(응급 408곳), 분만가능 의료기관 목록(418곳), 소아(864곳)','<span class="warn">2023년 목록 그대로 · 지도 카드의 ’가까운 대체 의료기관’에만 사용. 2024 목록으로 교체 필요</span>'],
-['의료취약지 지정 명단','팀 site/data/data.js (build_site_data.py, 의료취약지.csv 2023 기준)','<span class="ok">250/250 연결 · 지도 툴팁·카드에 ✔ 표시</span> · 군위 47720→27720 변환. <span class="warn">보건복지부 고시 원본과 대조 필요</span>'],
+['의료취약지 지정 명단','팀 site/data/data.js (build_site_data.py, 보건복지부 고시 제2024-261호·공고 제2026-144호·제2026-145호 명단)','<span class="ok">250/250 연결 · 지도 툴팁·카드에 ✔ 표시</span> · 응급 98곳(2024.12)·분만 108곳(2025년 기준, A·B·C등급)·소아 22곳(2025년 기준) · 군위 47720→27720 변환'],
 ['기준 연도','헬스맵 주제도 분석 지표 2019–2024 (0825 수정)','<span class="ok">2024 확정</span> · 이동시간 기준 격자인구·요양기관 현황 2024.12, 이용률은 2024 청구(심사 ~2025.06)']])}
 <h2>이전 버전(2023)과의 차이</h2>
 <div class="box"><ul>
@@ -264,7 +264,7 @@ html=html.replace("renderCards();updateTop();var s=$('x-side')","renderCards();u
 assert html.count('scatter();')>=3 and '2023 취약인구율' in html
 # function hoisting: scatter declared inside initMap after update() calls; update() is called at end -> fine since function decl hoisted; but 'var sf' must be defined before first update() -> update() is at end, OK.
 # footer
-html=re.sub(r'<footer>.*?</footer>','<footer>EDA 프로토타입 · 원자료: 국립중앙의료원 헬스맵 주제도 분석 지표 2019–2024(2024년 값 사용), 지표정의서(2026.05.27) · 기관 위치: 응급 기관정보·분만가능 의료기관 목록(2023) · 시군구 경계: kr-admin-geojson</footer>',html,flags=re.S)
+html=re.sub(r'<footer>.*?</footer>','<footer>대학 수업 조별 과제(P실무 4조) · 원자료: 국립중앙의료원 헬스맵 주제도 분석 지표 2019–2024(2024년 값 사용), 지표정의서(2026.05.27) · 기관 위치: 응급 기관정보·분만가능 의료기관 목록(2023) · 시군구 경계: kr-admin-geojson</footer>',html,flags=re.S)
 # CSS additions
 html=html.replace('</style>','.ov3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.ov3{grid-template-columns:1fr}}.ov3 .box{margin:0}\n.kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}\ncode{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:12px}\n.hyp{margin:-4px 0 10px;padding:8px 12px;border-left:4px solid #14213d;background:#f6f8fc;font-weight:600}\nfigure{margin:14px 0}figcaption{font-size:13px;color:#475467;margin-bottom:6px}\n.bg5{padding-left:20px}.bg5 li{margin:0 0 8px;line-height:1.6}\n</style>',1)
 out=sys.argv[1]
