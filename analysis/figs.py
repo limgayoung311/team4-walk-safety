@@ -135,3 +135,25 @@ def fig_h3b(df,res):
     b.legend(handles=[plt.Line2D([],[],marker='s',ls='',color=CM,label='수도권'),plt.Line2D([],[],marker='s',ls='',color=CN,label='비수도권')],frameon=False,loc='lower right',fontsize=9)
     b.set_title('③ 취약인구율 0%(접근 가능) 시군구의 이용률',fontsize=11.5,loc='left')
     fig.tight_layout(); return b64(fig)
+
+# ---------- H3 보조: 이용률이 낮은 이유 ----------
+CA,CR='#c2410c','#98a2b3'   # 먼 병원 이용 / 가까운 병원 이용 (지도 '이용률 낮은 이유' 탭의 주황·회색 계열)
+SHORT={'g300':'큰 종합병원(300병상↑) 60분 밖','sp':'전문의 적음','gb':'종합병원 병상 적음','ob':'산부인과 전문의 적음',
+       'pd':'소아청소년과 전문의 적음','nicu':'신생아 중환자실 90분 밖','bo':'다른 지역 큰 병원 입원 많음','bus':'대중교통 불편'}
+def fig_h3r(out):
+    """H3-④: '먼 병원 이용' 지역과 나머지 지역에서 각 이유 후보가 '나쁜 1/3'인 비율 (분만·소아). ★ = 인구밀도 보정 후에도 유의"""
+    F2=[f for f in out if f['na']>=10]
+    fig,ax=plt.subplots(1,len(F2),figsize=(12,4.2),sharex=True)
+    for a,f in zip(np.atleast_1d(ax),F2):
+        rows=sorted(f['rows'],key=lambda o:o['pa']-o['pn'])
+        for yi,o in enumerate(rows):
+            a.plot([o['pn'],o['pa']],[yi,yi],color=GRID,lw=5,solid_capstyle='round',zorder=1)
+            a.scatter([o['pn']],[yi],s=70,color=CR,edgecolor='white',lw=1.5,zorder=3)
+            a.scatter([o['pa']],[yi],s=70,color=CA,edgecolor='white',lw=1.5,zorder=3)
+            sig=o.get('orr') and o.get('op',1)<0.05
+            a.text(102,yi,(f"OR {o['orr']:.1f}" if o.get('orr') else '')+(' ★' if sig else ''),va='center',fontsize=9,color=INK if sig else MUT,fontweight='bold' if sig else 'normal')
+        a.set_yticks(range(len(rows))); a.set_yticklabels([SHORT[o['k']] for o in rows],fontsize=9.5); a.set_xlim(0,100)
+        a.set_title(f"{f['f']} — 먼 병원 이용 {f['na']}곳 vs 나머지 {f['n']-f['na']}곳",fontsize=11.5,loc='left',color=FC[f['k']]); clean(a,'x')
+        a.set_xlabel('해당 지표가 전국에서 가장 나쁜 1/3인 시군구 비율(%)')
+    np.atleast_1d(ax)[0].legend(handles=[plt.Line2D([],[],marker='o',ls='',color=CA,label='먼 병원 이용 (점수 70↑·이용률 30% 미만)',markersize=8),plt.Line2D([],[],marker='o',ls='',color=CR,label='나머지 (점수 70↑·이용률 30%↑)',markersize=8)],frameon=False,loc='lower left',bbox_to_anchor=(0,1.08),ncol=2,fontsize=9)
+    fig.tight_layout(); return b64(fig)

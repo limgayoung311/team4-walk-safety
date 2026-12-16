@@ -49,7 +49,7 @@ cases=[('de','강원특별자치도 속초시'),('de','충청북도 진천군'),
 crow=''
 for k,q in cases:
     c,t=top(k,q); crow+=f"<tr><td>{nm[k]}</td><td>{q}</td><td>{f1(df.loc[c,'tri_'+k])}</td><td>{t}</td></tr>"
-SEC=f'''<h3>유출입 자료로 본 '취약 0%인데 이용률이 낮은' 이유 (2023)</h3>
+SEC=f'''<h3>H3 보조 분석 ② — 유출입 자료로 본 실제 입원 지역: '취약 0%인데 이용률이 낮은' 곳 (2023)</h3>
 <p class="note" style="margin-top:0">시군구 간 유출입(입원건수, 2023)을 헬스맵 2023 값과 맞췄다. 대상은 각 분야 취약인구율 0%인 시군구다. 분류: 응급=지역응급의료센터, 분만=분만실, 소아=소아청소년과 진료과목. 관내 비율은 헬스맵 관내이용률과 r=0.99로 일치했다.</p>
 <table><thead><tr><th>분야</th><th>취약 0% 시군구 (2023)</th><th>기준시간 밖 이용(100−TRI, %)</th><th>입원 지역: 관내 / 같은 시도 타지역 / 타 시도 (%)</th><th>서울행(서울 외 거주, %)</th><th>직선거리 초과 비율(%)</th><th>ρ(기준시간 밖, 타 시도)</th><th>ρ(기준시간 밖, 서울행)</th></tr></thead><tbody>{rows}</tbody></table>
 <div class="box"><ul>
@@ -65,8 +65,8 @@ html=html.replace(anchor,SEC+anchor,1)
 # --- 데이터 탭·데이터셋 표 ---
 row_dt="<tr><td>시군구 간 유출입</td><td>유출입_급성기입원·요양종별·응급의료기관 구분·진료과목·진료시설·질환.csv (2023, 거주지=지역2, 기관 소재지=지역1, 입원건수)</td><td><span class=\"ok\">250×250 연결</span> · 군위군 47720→27720 변환 · <span class=\"warn\">2023년만 있어 2024 지표와는 연도가 다름</span></td></tr>"
 html=html.replace("<tr><td>지정병원(공급) 목록</td>",row_dt+"<tr><td>지정병원(공급) 목록</td>",1)
-row_ds="<tr><td>시군구 간 환자 유출입 (발표 자료 외 추가)</td><td>거주지 → 입원 기관 소재지 입원건수 (2023)</td><td>'취약 0%·이용 저조' 지역의 실제 이용 지역 확인</td><td>H3 보조</td><td><span class=\"ok\">반영 · 지도 카드·H3</span></td></tr>"
-html=re.sub(r'(<td><span class="warn">2023년 목록 \(지도 카드의 대체 기관\)</span></td></tr>)',r'\1'+row_ds.replace('\\','\\\\'),html,count=1)
-assert '발표 자료 외 추가' in html
+row_ds="<tr><td>시군구 간 환자 유출입</td><td>거주지 → 입원 기관 소재지 입원건수 (2023)</td><td>'취약 0%·이용 저조' 지역의 실제 이용 지역 확인</td><td>H3 보조</td><td><span class=\"ok\">반영 · 지도 카드·H3</span></td></tr>"
+html=re.sub(r'(<td><span class="warn">2023년 목록 사용\(한계\)</span> · 지도 카드의 대체 기관\(참고용\)</td></tr>)',r'\1'+row_ds.replace('\\','\\\\'),html,count=1)
+assert '<tr><td>시군구 간 환자 유출입</td>' in html
 html=html.replace('· 기관 위치: 응급 기관정보','· 유출입: 시군구 간 입원 유출입(2023) · 기관 위치: 응급 기관정보',1)
 open(dst,'w',encoding='utf-8').write(html); print('ok',len(html))
