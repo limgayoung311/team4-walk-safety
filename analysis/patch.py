@@ -152,7 +152,6 @@ DT=f'''<section class="tab" id="t-dt">
 <h2>EDA 점검 메모</h2>
 <div class="box"><ul>
 <li>값이 0%인 시군구가 많아(수도권 {round(min(d['z'][0] for d in h1)*100)}~{round(max(d['z'][0] for d in h1)*100)}%) 분포가 0에 몰려 있다. Shapiro-Wilk 정규성 검정이 6개 집단(3분야×수도권/비수도권) 모두 기각되어(최대 p={max(max(d['sw']) for d in h1):.1e}) t-검정 대신 비모수 검정을 썼다.</li>
-<li>2024년 자료도 250곳 전부에 값이 있어 '자료 없음' 사례는 없다. 지도 탭의 결측 처리는 실제 결측 데이터로 시험하지 못했다.</li>
 <li>분석 재현: <code>analysis/analysis.py</code> (헬스맵 엑셀 → 시군구 병합 → H1~H3 → 회귀 → RF → 공간자기상관).</li></ul></div>
 </section>
 '''
