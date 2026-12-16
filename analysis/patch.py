@@ -119,6 +119,15 @@ ind23=frame(2023)
 from flows import load as _fl, summary as _fs
 _F,_=_fl(); RIC={k:_fs(_F[k])['관내'].reindex(ind23.index).corr(ind23['inn_'+k]) for k in ['em','de','pe']}
 em_site=[r for r in R.values()]
+# 2023 자료(유출입·기관 목록) 사용 근거: 2023 유출입 ↔ 2024 RI, 취약인구율 2023 ↔ 2024 안정성
+from scipy import stats as _st
+def _yr(k,nm):
+    a=ind23['vr_'+k]; b=df['vr_'+k].reindex(a.index); d=b-a
+    c24=_fs(_F[k])['관내'].reindex(df.index).corr(df['inn_'+k])
+    return c24,(d.abs()<=5).mean(),[nm,f"{RIC[k]:.3f} / {c24:.3f}",f2(_st.spearmanr(a,b)[0]),f"{int((d.abs()>5).sum())}곳 ({(d.abs()>5).mean()*100:.0f}%)",f"{int(((a>=30)!=(b>=30)).sum())}곳"]
+_YR=[_yr(k,nm) for k,nm in [('em','응급'),('de','분만'),('pe','소아')]]
+YR_TBL=tbl(['분야','유출입(2023) 관내 입원 비율 ↔ 헬스맵 관내 이용률(RI) 상관<br>2023 RI / 2024 RI','취약인구율 2023 ↔ 2024<br>순위상관(Spearman ρ)','1년 사이 5%p 넘게<br>바뀐 시군구','취약 기준(30%)을<br>넘나든 시군구'],[y[2] for y in _YR])
+YR_C=min(y[0] for y in _YR); YR_S=min(y[1] for y in _YR)
 DT=f'''<section class="tab" id="t-dt">
 <h2>데이터 변수 점검 (헬스맵 2024)</h2>
 {tbl(['필요 변수','출처','상태'],[
@@ -133,10 +142,16 @@ DT=f'''<section class="tab" id="t-dt">
 ['지정병원(공급) 목록','기관정보.csv(응급 408곳), 분만가능 의료기관 목록(418곳), 소아(864곳)','<span class="warn">2023년 목록 사용(한계)</span> · 지도 카드의 ‘가까운 대체 의료기관’(직선거리 참고용)에만 쓰고 검정에는 쓰지 않음. 2024년 기준 기관 목록 원자료를 확보하지 못해 2023년 목록을 그대로 둠'],
 ['의료취약지 지정 명단','팀 site/data/data.js (build_site_data.py, 보건복지부 고시 제2024-261호·공고 제2026-144호·제2026-145호 명단)','<span class="ok">250/250 연결 · 지도 툴팁·카드에 ✔ 표시</span> · 응급 98곳(2024.12)·분만 108곳(2025년 기준, A·B·C등급)·소아 22곳(2025년 기준) · 군위 47720→27720 변환'],
 ['기준 연도','헬스맵 주제도 분석 지표 2019–2024 (0825 수정)','<span class="ok">2024 확정</span> · 이동시간 기준 격자인구·요양기관 현황 2024.12, 이용률은 2024 청구(심사 ~2025.06)']])}
+<h3>2023 자료 사용 근거</h3>
+<p class="note" style="margin-top:0">시군구 간 유출입과 기관 목록은 2024년 자료를 구하지 못해 2023년 것을 쓴다. 유출입은 지도 카드의 「실제 입원한 지역」과 H3 보조 분석에, 기관 목록은 지도 카드의 대체 기관(참고용)에만 쓰고, 검정에 쓴 취약인구율·이용률은 모두 2024년 값이다. 2023 자료가 2024 상황을 대표할 수 있는지 아래처럼 확인했다.</p>
+{YR_TBL}
+<div class="box"><ul>
+<li><b>유출입</b>: 2023 유출입으로 다시 계산한 관내 입원 비율은 헬스맵 2023 RI와 거의 같고, <b>2024 RI와도 상관이 {YR_C:.2f} 이상</b>이다. 응급은 RI 정의와 같게 지역응급의료센터 입원만 집계했다. 유출입은 입원 건수, RI는 입원 재원일수 기준이라 단위는 다르지만 값이 거의 일치해, 2023 유출입을 2024 이용 양상을 대표하는 자료로 보고 지도 카드의 「실제 입원한 지역」 근거로 쓴다.</li>
+<li><b>접근성</b>: 취약인구율도 1년 사이 시군구 순위가 거의 그대로이고, 세 분야 모두 {YR_S*100:.0f}% 이상의 시군구가 5%p 이내로만 바뀌었다. 크게 바뀐 곳은 기관이 새로 생기거나 없어진 곳으로 보이며, 새 기관이 생겨 취약인구율이 크게 낮아진 시군구는 이용률에 아직 반영되지 않았을 수 있어 H3 분석과 「이용률 낮은 이유」에서 뺐다.</li>
+<li><b>검정 결론</b>: H1을 2023년 값으로 다시 검정해도 세 분야 모두 수도권이 덜 취약하다는 결론은 같다(보조 검정인 분만 30% 이상 비율 Fisher만 유의 경계).</li></ul></div>
 <h2>EDA 점검 메모</h2>
 <div class="box"><ul>
 <li>값이 0%인 시군구가 많아(수도권 {round(min(d['z'][0] for d in h1)*100)}~{round(max(d['z'][0] for d in h1)*100)}%) 분포가 0에 몰려 있다. Shapiro-Wilk 정규성 검정이 6개 집단(3분야×수도권/비수도권) 모두 기각되어(최대 p={max(max(d['sw']) for d in h1):.1e}) t-검정 대신 비모수 검정을 썼다.</li>
-<li>관내 이용률(RI): 유출입 행렬(2023)로 다시 계산한 관내 입원 비율과 헬스맵 2023 RI의 상관은 응급 {RIC['em']:.3f}, 분만 {RIC['de']:.3f}, 소아 {RIC['pe']:.3f}이다. 응급은 RI 정의와 같게 지역응급의료센터 입원만 집계했다. 유출입은 입원 건수, RI는 입원 재원일수 기준이라 단위는 다르지만 두 값이 거의 일치해, 유출입 자료를 지도 카드의 「실제 입원한 지역」 근거로 쓴다.</li>
 <li>2024년 자료도 250곳 전부에 값이 있어 '자료 없음' 사례는 없다. 지도 탭의 결측 처리는 실제 결측 데이터로 시험하지 못했다.</li>
 <li>분석 재현: <code>analysis/analysis.py</code> (헬스맵 엑셀 → 시군구 병합 → H1~H3 → 회귀 → RF → 공간자기상관).</li></ul></div>
 </section>
@@ -159,10 +174,6 @@ h3rrows=[[d['f'],f"{f2(d['b'])} ({f2(d['bl'])} ~ {f2(d['bh'])})",P(d['bp']),f"{f
 sl=it['sl']
 ems=[d for d in h3r if d['f']=='응급'][0]
 H3XTXT='; '.join(f"{nm} "+', '.join(v) for nm,v in res['h3x'].items() if v) or '해당 없음'
-cmp_rows=[]
-for k,nm in [('em','응급'),('de','분만'),('pe','소아')]:
-    for g,gn in [(1,'수도권'),(0,'비수도권')]:
-        a=ind23[ind23.m==g]['vr_'+k].mean(); b=df[df.m==g]['vr_'+k].mean(); cmp_rows.append([nm,gn,f1(a),f1(b),sg(b-a)])
 f_h1,f_h1b,f_h2,f_h2s,f_h3,f_h3b=figs.fig_h1(df),figs.fig_h1b(res),figs.fig_h2(df,res),figs.fig_h2s(res),figs.fig_h3(df,res),figs.fig_h3b(df,res)
 de23=res23['h1'][1]; em23=res23['h3r'][0]
 # ---- H3 보조 ①: 이용률이 낮은 이유 (지도 '이용률 낮은 이유' 탭과 같은 정의, reasons.py) ----
@@ -215,9 +226,7 @@ RS=f'''<section class="tab" id="t-rs">
 <img class="fig" alt="H1 분포: 세 분야 모두 비수도권의 취약인구율 분포가 더 위에 있다" src="data:image/png;base64,{f_h1}"></figure>
 <figure><figcaption><b>그림 H1-②</b> 왼쪽: 효과크기 rank-biserial r (−1에 가까울수록 수도권이 일관되게 낮음). 오른쪽: 취약인구율 30% 이상 시군구 비율과 Fisher 보조검정(굵은 글씨 = 유의).</figcaption>
 <img class="fig" alt="H1 효과크기와 30% 이상 비율" src="data:image/png;base64,{f_h1b}"></figure>
-<p class="note">6개 집단 모두 정규성이 기각되어 Mann-Whitney U를 썼다. 세 분야 모두 수도권의 취약인구율이 낮다(응급 r={sg(h1[0]['r'],2)}로 가장 큼). 단, 수도권에도 응급 30% 이상인 곳이 {len(res['h1_metro30'])}곳 있다({m30}). 30% 이상 비율의 Fisher 검정은 {'·'.join(fsig) if fsig else '어느 분야도'} 유의하고, {FNS}는 유의하지 않았다. 2023년 값으로는 분만도 유의했다(Holm p={de23['fp']:.3f}).</p>
-<h3>2023 → 2024 집단별 평균 취약인구율(%) 변화</h3>
-{tbl(['분야','구분','2023','2024','변화(%p)'],cmp_rows)}
+<p class="note">6개 집단 모두 정규성이 기각되어 Mann-Whitney U를 썼다. 세 분야 모두 수도권의 취약인구율이 낮다(응급 r={sg(h1[0]['r'],2)}로 가장 큼). 단, 수도권에도 응급 30% 이상인 곳이 {len(res['h1_metro30'])}곳 있다({m30}). 30% 이상 비율의 Fisher 검정은 {'·'.join(fsig) if fsig else '어느 분야도'} 유의하고, {FNS}는 유의하지 않았다. 2023년 값으로 다시 검정해도 {'세 분야 모두 수도권이 덜 취약하다는 결론은 같았고' if all(d['p']<0.05 for d in res23['h1']) else '결론이 일부 달랐고'}, 보조 검정인 분만 30% 이상 비율 Fisher만 2023 Holm p={de23['fp']:.3f} → 2024 p={h1[1]['fp']:.3f}로 유의 경계에 걸쳐 있다. 연도별 자료 비교는 「데이터 변수 점검」 탭의 ‘2023 자료 사용 근거’에 있다.</p>
 <h2>H2. 분야 간 차이</h2>
 <p class="hyp">분야에 따라 접근성취약인구율에 차이가 있다. 가장 취약한 분야는 사후검정으로 도출한다.</p>
 {tbl(['집단','n','Friedman χ²(df=2)','p','Kendall W','평균순위 응급/분만/소아'],h2rows)}
