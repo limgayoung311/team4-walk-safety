@@ -78,14 +78,19 @@ def run(yr, seed=0):
     for k,nm in F:
         L.append(pd.DataFrame({'tri':df['tri_'+k],'vr':df['vr_'+k],'m':df.m,'f':k,'cl':range(len(df)),'x':df['h3x_'+k]}))
     L=pd.concat(L); L=L[~L.x]
-    mi=smf.ols("tri~vr*C(f,Treatment('em'))+m",L).fit(cov_type='cluster',cov_kwds={'groups':L.cl})
-    names=[n for n in mi.params.index if ':' in n]
-    R=np.zeros((len(names),len(mi.params)));
-    for i,n in enumerate(names): R[i,list(mi.params.index).index(n)]=1
-    wt=mi.wald_test(R,scalar=True)
-    sl={'em':mi.params.vr}; 
+    # 수도권 효과도 분야별로 두어야 분야별 회귀와 같은 모형이 된다(수도권 효과를 하나로 묶으면 그 차이가 기울기 차이로 잘못 잡힘)
+    mi=smf.ols("tri~(vr+m)*C(f,Treatment('em'))",L).fit(cov_type='cluster',cov_kwds={'groups':L.cl})
+    def _wald(tag):
+        names=[n for n in mi.params.index if n.startswith(tag+':')]
+        R=np.zeros((len(names),len(mi.params)))
+        for i,n in enumerate(names): R[i,list(mi.params.index).index(n)]=1
+        wt=mi.wald_test(R,scalar=True)
+        return names,dict(chi=float(wt.statistic),p=float(wt.pvalue),df=len(names))
+    names,out['inter']=_wald('vr')     # 기울기 차이 (분야×취약인구율)
+    sl={'em':mi.params.vr}
     for n in names: sl['de' if '[T.de]' in n else 'pe']=mi.params.vr+mi.params[n]
-    out['inter']=dict(chi=float(wt.statistic),p=float(wt.pvalue),df=len(names),sl=sl)
+    out['inter']['sl']=sl
+    _,out['inter_m']=_wald('m')        # 수도권 효과 차이 (분야×수도권)
     # exploratory regression
     ex=[]
     rng=np.random.default_rng(seed)

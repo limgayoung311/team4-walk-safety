@@ -130,7 +130,7 @@ def fig_h3b(df,res):
         a.text(r['bh']+.01,yi,f"{r['b']:.2f} ({r['bl']:.2f}~{r['bh']:.2f})",va='center',fontsize=9,color=INK)
     it=res['inter']
     a.set_yticks(y); a.set_yticklabels([n for _,n in F]); a.set_xlim(-1,-.55); clean(a,'x')
-    a.set_xlabel('취약률 1%p 증가 시 이용률 변화(%p)'); a.set_title(f"② 분야별 기울기 · 상호작용 {P(it['p'])}",fontsize=11.5,loc='left')
+    a.set_xlabel('취약률 1%p 증가 시 이용률 변화(%p)'); a.set_title(f"② 분야별 기울기 · 기울기 차이 {P(it['p'])}",fontsize=11.5,loc='left')
     for i,(k,nm) in enumerate(F):
         z=df[(df['vr_'+k]==0)&~df['h3x_'+k]]
         for j,(g,c) in enumerate([(1,CM),(0,CN)]):
