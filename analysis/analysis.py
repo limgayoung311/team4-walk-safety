@@ -47,9 +47,17 @@ def run(yr, seed=0):
     for lab,col in [('응급의료기관(30분)','vuln_er'),('권역응급의료센터(60분)','vuln_reg60')]:
         f=fried(df,[col,'vr_de','vr_pe']); f['lab']=lab; f['mean']=df[col].mean(); sens.append(f)
     out['sens']=sens; out['means']={k:df['vr_'+k].mean() for k,_ in F}
-    # H3
+    # H3 — 전년도엔 취약(30% 초과)했는데 올해 30% 이하로 10%p 넘게 낮아진 시군구는 새 기관이 생긴 직후라
+    #      이용률(TRI)에 아직 반영되지 않았을 수 있어 분야별로 뺀다 (reasons.fresh·지도 JS fresh와 같은 규칙)
+    pv=frame(yr-1)
+    for k,_ in F:
+        a=pv['vr_'+k].reindex(df.index); b=df['vr_'+k]
+        df['h3x_'+k]=(a>30)&(b<=30)&(a-b>=10)
+    out['h3x']={nm:list(df[df['h3x_'+k]]['name']) for k,nm in F}
+    full=df
     h3=[];ps=[];h3r=[]
     for k,nm in F:
+        df=full[~full['h3x_'+k]]
         acc=100-df['vr_'+k]; tri=df['tri_'+k]; gap=acc-tri
         w=stats.wilcoxon(acc,tri); rho=stats.spearmanr(acc,tri)[0]
         gm=gap[df.m==1]; gn=gap[df.m==0]; gp=stats.mannwhitneyu(gm,gn).pvalue
@@ -58,12 +66,14 @@ def run(yr, seed=0):
         mod=smf.ols('tri~vr+m',d).fit(cov_type='HC3'); ci=mod.conf_int()
         z=d[d.vr==0]
         h3r.append(dict(f=nm,b=mod.params.vr,bl=ci.loc['vr',0],bh=ci.loc['vr',1],bp=mod.pvalues.vr,mb=mod.params.m,ml=ci.loc['m',0],mh=ci.loc['m',1],mp=mod.pvalues.m,r2=mod.rsquared,n0=len(z),t0=z.tri.mean(),t0m=z.tri.median(),a=mod.params.Intercept))
+        h3r[-1]['n']=len(d)
+    df=full
     for d,p in zip(h3,holm(ps)): d['p']=p
     out['h3']=h3; out['h3r']=h3r
     L=[]
     for k,nm in F:
-        L.append(pd.DataFrame({'tri':df['tri_'+k],'vr':df['vr_'+k],'m':df.m,'f':k,'cl':range(len(df))}))
-    L=pd.concat(L)
+        L.append(pd.DataFrame({'tri':df['tri_'+k],'vr':df['vr_'+k],'m':df.m,'f':k,'cl':range(len(df)),'x':df['h3x_'+k]}))
+    L=pd.concat(L); L=L[~L.x]
     mi=smf.ols("tri~vr*C(f,Treatment('em'))+m",L).fit(cov_type='cluster',cov_kwds={'groups':L.cl})
     names=[n for n in mi.params.index if ':' in n]
     R=np.zeros((len(names),len(mi.params)));

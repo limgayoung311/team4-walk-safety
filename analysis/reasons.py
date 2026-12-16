@@ -1,5 +1,6 @@
 # '이용률이 낮은 이유' 지표 — 지도(비교 보기 → 이용률 낮은 이유 탭)와 보고서(H3 보조 분석)가 같은 값을 쓰도록 한 곳에서 계산한다.
 #   먼 병원 이용(A) = 점수 70점 이상(취약인구율 30% 이하)인데 기준시간 내 이용률 30% 미만
+#   (2023→2024에 10%p 넘게 줄어 새로 접근 양호가 된 지역은 이용률이 아직 반영되지 않았을 수 있어 비교에서 제외: fresh)
 #   이유 후보(B)    = 지표가 전국 250곳 중 가장 나쁜 1/3 (지도 JS의 TH 계산과 같은 방식)
 import os,csv,math,pickle
 A=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(A)
@@ -47,6 +48,11 @@ def is_bad(v,k,TH):
     if v is None: return None
     return (v>=TH[k] if TH[k]>0 else v>0) if QB[k][1]=='hi' else v<=TH[k]
 
+def fresh(r,j):
+    """2023년엔 취약(30% 초과)했는데 2024년에 접근 양호(30% 이하)가 된 지역(10%p 이상 감소, 경계선 근처의 작은 변동은 제외). 새 기관이 생긴 직후라
+    기준시간 내 이용률(TRI)에 아직 반영되지 않았을 수 있어 '먼 병원 이용' 비교에서 뺀다 (지도 JS의 fresh와 같은 규칙)."""
+    a=(r.get('vr23') or [None]*3)[j]; b=r['vr'][j]
+    return a is not None and b is not None and a>30 and b<=30 and a-b>=10
 def h3_reasons(regions,df):
     """보고서 H3 보조 분석. regions: 시군구 코드 → {vr,tri,m,...}(2024), df: build.frame(2024) (인구밀도 보정용).
     분야마다 '먼 병원 이용' 지역과 나머지(점수 70점↑·이용률 30%↑)에서 각 이유 후보가 '나쁜 1/3'인 비율,
@@ -56,7 +62,9 @@ def h3_reasons(regions,df):
     from statsmodels.stats.multitest import multipletests
     Q=qvalues(regions); TH=thresholds(Q); out=[]
     for j,(fk,fn) in enumerate([('em','응급'),('de','분만'),('pe','소아')]):
-        el=[c for c,r in regions.items() if r['vr'][j] is not None and r['tri'][j] is not None and 100-r['vr'][j]>=70]
+        ok=[c for c,r in regions.items() if r['vr'][j] is not None and r['tri'][j] is not None and 100-r['vr'][j]>=70]
+        fr=[c for c in ok if fresh(regions[c],j)]
+        el=[c for c in ok if c not in fr]
         A=[c for c in el if regions[c]['tri'][j]<30]
         rows=[]
         for k,(lab,_,fs) in QB.items():
@@ -73,5 +81,5 @@ def h3_reasons(regions,df):
                 except Exception: pass
             rows.append(o)
         for o,ph in zip(rows,multipletests([o['p'] for o in rows],method='holm')[1]): o['ph']=ph
-        out.append(dict(f=fn,k=fk,n=len(el),na=len(A),nm=sum(regions[c]['m'] for c in A),names=[regions[c]['f'] for c in sorted(A,key=lambda c:regions[c]['tri'][j])],rows=rows))
+        out.append(dict(f=fn,k=fk,fresh=[regions[c]['f'] for c in fr],n=len(el),na=len(A),nm=sum(regions[c]['m'] for c in A),names=[regions[c]['f'] for c in sorted(A,key=lambda c:regions[c]['tri'][j])],rows=rows))
     return out,TH

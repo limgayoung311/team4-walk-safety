@@ -166,7 +166,7 @@ footer a{color:inherit}
  <li>여러 분야를 고르면 분야별 막대 아래에 <b>'70점 미만 분야 수'</b> 막대가 추가되고, '하나라도 취약한 지역' 비율 차이가 나옵니다.</li>
  <li>'표로 보기'를 누르면 곳 수와 평균 점수가 나옵니다. 전국·수도권·비수도권 버튼과는 상관없이 항상 두 권역을 함께 보여줍니다.</li></ul>
  <p><b>② 이용률 낮은 이유</b> — 가까운 병원이 있는데도 이용률이 낮은 지역에 의료 자원(큰 병원·전문의 등)이 부족한 경우가 많은지 봅니다.</p>
- <ul><li><b>먼 병원 이용</b> = 가까운 병원은 있는데(70점 이상) 입원 진료(재원일수 기준)의 70% 넘게 기준 시간보다 먼 병원에서 이뤄진 지역(기준시간 내 이용률 30% 미만, ‘이용률 함께 보기’의 주황 빗금과 같은 지역).</li>
+ <ul><li><b>먼 병원 이용</b> = 가까운 병원은 있는데(70점 이상) 입원 진료(재원일수 기준)의 70% 넘게 기준 시간보다 먼 병원에서 이뤄진 지역(기준시간 내 이용률 30% 미만, ‘이용률 함께 보기’의 주황 빗금과 같은 지역). 2023년엔 취약(70점 미만)했는데 2024년에 새로 접근 가능해진 지역은 이용률에 아직 반영되지 않았을 수 있어 뺐습니다.</li>
  <li><b>이유일 수 있는 것</b>: '60분 안에 큰 종합병원(300병상↑)이 없는 편', '전문의가 적은 편', '종합병원 병상이 적은 편', '산부인과·소아청소년과 전문의가 적은 편', '90분 안에 신생아 중환자실이 없는 편', '다른 지역 큰 병원으로 입원하러 가는 주민이 많은 편'(2023 유출입), '대중교통이 불편한 편' 중에서 고릅니다. '~한 편'은 전국 250곳 중 가장 나쁜 1/3이라는 뜻이고, 정확한 기준값은 탭의 회색 상자에 나옵니다(헬스맵 2024).</li>
  <li>탭을 열면 지도가 네 가지 색으로 바뀌고, 2×2 표의 칸을 누르면 그 지역만 보입니다. 창을 접거나 첫 번째 탭으로 돌아가면 원래 지도로 돌아갑니다.</li>
  <li>이 탭에서는 <b>한 분야씩</b> 봅니다. 탭에서 분야를 고르면 오른쪽 ① 분야 버튼·요약·지역 카드도 그 분야로 바뀌고, 오른쪽 버튼을 눌러도 탭의 분야가 함께 바뀝니다.</li>
@@ -174,7 +174,7 @@ footer a{color:inherit}
  <h3>이용률 함께 보기</h3>
  <ul><li><b>기준시간 내 이용률</b>: 그 지역 주민의 입원 중 기준 시간 안의 병원에서 받은 비율(헬스맵, 입원 재원일수 기준).</li>
  <li><b>관내 이용률</b>: 주민이 자기 시·군·구 안에서 입원한 비율.</li>
- <li><b>주황 빗금</b>: 접근은 양호(70점 이상)한데 기준시간 내 이용률이 30% 미만인 지역. 왜 그런지는 이 자료만으로 알 수 없습니다. 이용률을 켜면 바탕 점수 색은 흐리게 바뀌고, 끄면 원래대로 돌아옵니다.</li><li><b>격차</b>: ① 수도권·비수도권 평균 이용률의 차이(%p), ② 지역의 접근성 점수 − 이용률(갈 수 있는 주민 비율에 비해 실제로 가까운 병원을 쓴 비율이 얼마나 낮은지), ③ 전국 평균 이용률과의 차이.</li>
+ <li><b>주황 빗금</b>: 접근은 양호(70점 이상)한데 기준시간 내 이용률이 30% 미만인 지역(2024년에 새로 접근 가능해진 지역은 제외). 왜 그런지는 이 자료만으로 알 수 없습니다. 이용률을 켜면 바탕 점수 색은 흐리게 바뀌고, 끄면 원래대로 돌아옵니다.</li><li><b>격차</b>: ① 수도권·비수도권 평균 이용률의 차이(%p), ② 지역의 접근성 점수 − 이용률(갈 수 있는 주민 비율에 비해 실제로 가까운 병원을 쓴 비율이 얼마나 낮은지), ③ 전국 평균 이용률과의 차이.</li>
  <li><b>실제 입원한 지역</b>: 2023년 시·군·구 간 입원 유출입 자료로 계산한 주민들의 입원 지역(관내·같은 시도·다른 시도).</li></ul>
  <h3>정부 지정 의료취약지 (✔)</h3>
  <p>지역에 마우스를 올리면, 고른 분야 중 정부 지정 의료취약지인 경우 이름 앞에 ✔와 해당 분야가 나옵니다. 지역을 누르면 카드에도 표시됩니다. 보건복지부가 지정한 응급(2024.12, 98곳)·분만(2025년 기준, 108곳, A·B·C등급)·소아(2025년 기준, 22곳) 의료취약지입니다. 정부는 이동시간 외에 실제 이용률과 인구 규모도 보기 때문에 이 지도의 점수와 다를 수 있습니다.</p>
@@ -208,7 +208,9 @@ function sc(c,j){var v=R[c].vr[j];return nn(v)?100-v:null;}
 function bin(s){return s>=99.95?0:s>=90?1:s>=70?2:s>=50?3:s>=30?4:5;}
 function weak(c,j){var s=sc(c,j);return s!==null&&s<70;}
 function cnt(c){var n=0;st.sel.forEach(function(j){if(weak(c,j))n++;});return n;}
-function flag(c,j){var s=sc(c,j),t=R[c].tri[j];return s!==null&&nn(t)&&s>=70&&t<30;}
+/* 2023년엔 취약(30% 초과)했는데 2024년에 접근 양호(30% 이하)가 된 지역(10%p 이상 감소): 새 기관이 생긴 직후라 이용률(TRI)에 아직 반영되지 않았을 수 있어 '이용 저조' 판단에서 뺀다 (보고서 H3 보조 분석과 같은 규칙, reasons.py) */
+function fresh(c,j){var r=R[c],a=r.vr23?r.vr23[j]:null,b=r.vr[j];return nn(a)&&nn(b)&&a>30&&b<=30&&a-b>=10;}
+function flag(c,j){var s=sc(c,j),t=R[c].tri[j];return s!==null&&nn(t)&&s>=70&&t<30&&!fresh(c,j);}
 function offi(c,j){return !!(R[c].off&&R[c].off[FI[j].k]);}
 function inG(r){return st.grp==='all'||(st.grp==='metro'?r.m===1:r.m===0);}
 function grade(s){return s>=90?['양호','b0']:s>=70?['보통','b1']:['취약','b2'];}
@@ -272,7 +274,7 @@ st.ctab='grp';st.qf=null;st.qb={0:'g300',1:'g300',2:'g300'};st.qcell=null;
 function qOn(){return st.ctab==='q'&&!$('cmpbox').classList.contains('closed');}
 function qField(){return st.qf===null?st.sel[0]:st.qf;}
 function qLow(c,k){var v=R[c].q[k];if(!nn(v))return null;return QB[k].bad==='hi'?(TH[k]>0?v>=TH[k]:v>0):v<=TH[k];}
-function qCell(c){var j=qField(),s=sc(c,j),t=R[c].tri[j],b=qLow(c,st.qb[j]);if(s===null||s<70||!nn(t)||b===null)return 'x';var a=t<30;return a?(b?'ab':'a'):(b?'b':'n');}
+function qCell(c){var j=qField(),s=sc(c,j),t=R[c].tri[j],b=qLow(c,st.qb[j]);if(s===null||s<70||!nn(t)||b===null||fresh(c,j))return 'x';var a=t<30;return a?(b?'ab':'a'):(b?'b':'n');}
 function qRank(c,k){var v=R[c].q[k],n=1,t=0;codes.forEach(function(x){var w=R[x].q[k];if(!nn(w))return;t++;if(QB[k].bad==='hi'?w>v:w<v)n++;});return {n:n,t:t};}
 function tm(j){return j===0?'30분':'60분';}
 function thTxt(k){var t=TH[k];return QB[k].bad==='hi'?(t>0?qVal(k,t)+' 이상':'0보다 많음'):qVal(k,t)+' 이하';}
@@ -313,7 +315,7 @@ function qtab(){var j=qField(),f=FI[j],k=st.qb[j],B=QB[k],T=tm(j),o={ab:[],a:[],
  if(nA<5)h+='<div class="qwarn">'+f.name+((f.name.charCodeAt(f.name.length-1)-0xAC00)%28?'은':'는')+' 먼 병원을 주로 이용하는 지역이 '+nA+'곳뿐이라 비율 비교가 어렵습니다.</div>';
  function cell(key){var on=st.qcell===key;return '<button data-cell="'+key+'" aria-pressed="'+on+'" style="background:'+QC[key]+';color:'+(lum(QC[key])<150?'#fff':'#1d2330')+'" title="누르면 지도에서 이 지역만 보기">'+o[key].length+'곳</button>';}
  h+='</div><div><table class="q22"><tr><th></th><th>'+B.ys+'</th><th>'+B.ns+'</th></tr><tr><th>먼 병원 이용</th><td>'+cell('ab')+'</td><td>'+cell('a')+'</td></tr><tr><th>가까운 병원 이용</th><td>'+cell('b')+'</td><td>'+cell('n')+'</td></tr></table>';
- h+='<div class="lead" style="margin-top:3px">칸을 누르면 지도에서 그 지역만 보입니다'+(st.qcell?' · <a href="#" data-cell="'+st.qcell+'">전체 다시 보기</a>':'')+' · 비교 제외 '+o.x.length+'곳(원래 취약한 70점 미만 지역·자료 없음)</div>';
+ h+='<div class="lead" style="margin-top:3px">칸을 누르면 지도에서 그 지역만 보입니다'+(st.qcell?' · <a href="#" data-cell="'+st.qcell+'">전체 다시 보기</a>':'')+' · 비교 제외 '+o.x.length+'곳(원래 취약한 70점 미만 지역·2024년에 새로 접근 가능해진 지역 '+codes.filter(function(c){return fresh(c,j);}).length+'곳·자료 없음)</div>';
  if(o.ab.length){var L=o.ab.slice().sort(function(p,q){return R[p].tri[j]-R[q].tri[j];});h+='<details id="q-list"'+(st.qList?' open':'')+'><summary>먼 병원 이용 + '+B.ys+' 지역 '+L.length+'곳</summary><div style="font-size:11.5px;color:#344054;margin-top:3px">괄호 = '+T+' 안 병원 이용 비율<br>'+L.map(function(c){return '<a href="#" data-go="'+c+'">'+esc(R[c].f)+'</a> ('+f1(R[c].tri[j])+'%)';}).join(', ')+'</div></details>';}
  h+='<div class="lead" style="margin-top:6px">두 가지가 <b>같은 지역에 함께 나타나는 정도</b>이지 원인을 증명하지는 않습니다. 인구가 적은 군 지역일수록 여러 지표가 함께 나쁘게 나올 수 있어요. 시·군·구 수 기준.</div>';
  $('cmp').innerHTML=h+'</div></div>';var ql=$('q-list');if(ql)ql.addEventListener('toggle',function(){st.qList=this.open;});}
@@ -337,7 +339,7 @@ function compare(){Array.prototype.forEach.call($('ctabs').children,function(b){
  $('cmp').innerHTML=h;$('cmp-t').addEventListener('toggle',function(){st.cmpT=this.open;});}
 function legend(){var k=st.sel.length,h;
  if(qOn()){var j=qField(),qk=st.qb[j],B=QB[qk];h='<div class="t">'+FI[j].name+' · 먼 병원 이용 × '+B.ys+'</div><div class="lrow">'
-   +['ab','a','b','n','x'].map(function(q){return '<span><span class="sw" style="background:'+QC[q]+'"></span>'+(q==='x'?'비교 제외(70점 미만·자료 없음)':qGroup(q,qk))+'</span>';}).join('')+'</div>';
+   +['ab','a','b','n','x'].map(function(q){return '<span><span class="sw" style="background:'+QC[q]+'"></span>'+(q==='x'?'비교 제외(70점 미만·새로 접근 가능·자료 없음)':qGroup(q,qk))+'</span>';}).join('')+'</div>';
   $('legend').innerHTML=h;return;}
  if(st.use){h='<div class="t">이용률 보기 <span style="font-weight:400;color:#667085">(바탕은 '+st.sel.map(function(j){return FI[j].name;}).join('·')+' 점수를 흐리게 표시)</span></div><div class="lrow"><span><span class="sw fl"></span>접근 양호(70점 이상)인데 기준시간 내 이용률 30% 미만</span></div>';}
  else
@@ -381,7 +383,8 @@ function block(c,j){var r=R[c],f=FI[j],s=sc(c,j),g=r.m,h='<div class="fb" style=
    +'<div style="color:#475467">관내 '+fl.in+'% · 같은 시도 '+fl.sd+'% · 다른 시도 '+fl.ta+'%</div>';
    if(fl.top.length)h+='<div style="color:#475467">많이 간 곳: '+fl.top.map(function(x){return esc(R[x[0]]?rname(x[0]):x[0])+' '+x[1]+'%';}).join(', ')+'</div>';}
   h+='</div>';
-  if(flag(c,j))h+='<div class="note">가까운 기관은 있지만 기준 시간 안의 병원 이용은 '+f1(t)+'%에 그칩니다. 이유(다른 지역 대형병원 이용, 기관의 실제 진료 여부 등)는 이 자료만으로 알 수 없습니다.</div>';}
+  if(flag(c,j))h+='<div class="note">가까운 기관은 있지만 기준 시간 안의 병원 이용은 '+f1(t)+'%에 그칩니다. 이유(다른 지역 대형병원 이용, 기관의 실제 진료 여부 등)는 이 자료만으로 알 수 없습니다.</div>';
+ else if(fresh(c,j)&&nn(t)&&t<30)h+='<div class="note">2023년 '+(100-R[c].vr23[j]).toFixed(1)+'점에서 2024년에 접근 가능해진 지역입니다. 기준 시간 안의 병원 이용('+f1(t)+'%)은 새 기관이 생기기 전 이용이 반영된 값일 수 있어 \'이용 저조\'로 표시하지 않았습니다.</div>';}
  var ev=(r.ev&&r.ev[f.k])||{},et='';EL[f.k].forEach(function(e){if(nn(ev[e[0]]))et+='<tr><td>'+e[1]+'</td><td>'+f1(ev[e[0]])+'</td></tr>';});
  if(r.vr23&&nn(r.vr23[j]))et+='<tr><td>2023년 점수</td><td>'+(100-r.vr23[j]).toFixed(1)+'점</td></tr>';
  h+='<details class="more"><summary>자세히 보기</summary><table>'+et+'</table>';
@@ -394,7 +397,7 @@ function renderCard(){var el=$('card');if(!cur){el.innerHTML='<div class="card e
  st.sel.forEach(function(j){h+=block(cur,j);});
  if(qOn()){var qj=qField(),qk=st.qb[qj],B=QB[qk],qv=R[cur].q[qk],rk=nn(qv)?qRank(cur,qk):null,qc=qCell(cur);
   h+='<div class="use" style="margin-top:10px"><b>이용률 낮은 이유 비교</b> <span style="color:#667085">('+FI[qj].name+')</span><table><tr><td>'+tm(qj)+' 안 병원 이용 비율</td><td><b>'+f1(R[cur].tri[qj])+'%</b></td></tr><tr><td>'+B.vl+'</td><td><b>'+qVal(qk,qv)+'</b>'+(rk?' <span style="color:#667085">(전국 나쁜 쪽 '+rk.n+'위/'+rk.t+')</span>':'')+'</td></tr></table>'
-   +'<div style="margin-top:3px"><span class="sw" style="background:'+QC[qc]+'"></span>'+{ab:'가까운 병원이 있는데도 주로 먼 병원을 이용하고, '+B.yes+'입니다.',a:'주로 먼 병원을 이용하지만, 이 지표는 나쁘지 않습니다(다른 이유가 있을 수 있어요).',b:B.yes+'이지만, 가까운 병원을 잘 이용합니다.',n:'가까운 병원을 잘 이용하고, 이 지표도 나쁘지 않습니다.',x:'비교 제외: 원래 취약한 지역(70점 미만)이거나 이용률 자료가 없습니다.'}[qc]+'</div></div>';}
+   +'<div style="margin-top:3px"><span class="sw" style="background:'+QC[qc]+'"></span>'+{ab:'가까운 병원이 있는데도 주로 먼 병원을 이용하고, '+B.yes+'입니다.',a:'주로 먼 병원을 이용하지만, 이 지표는 나쁘지 않습니다(다른 이유가 있을 수 있어요).',b:B.yes+'이지만, 가까운 병원을 잘 이용합니다.',n:'가까운 병원을 잘 이용하고, 이 지표도 나쁘지 않습니다.',x:fresh(cur,qj)?'비교 제외: 2023년 '+(100-R[cur].vr23[qj]).toFixed(1)+'점 → 2024년 '+(100-R[cur].vr[qj]).toFixed(1)+'점으로 새로 접근 가능해진 지역이라, 이용률에 아직 반영되지 않았을 수 있습니다.':'비교 제외: 원래 취약한 지역(70점 미만)이거나 이용률 자료가 없습니다.'}[qc]+'</div></div>';}
  el.innerHTML=h+'</div>';$('cx').onclick=function(){cur=null;hl.setAttribute('d','');renderCard();};}
 function select(c,zoom){cur=c;hl.setAttribute('d',P[c]);if(zoom){var r=R[c],nw=Math.min(vb.w,base.w/4);vb.w=nw;vb.x=r.x-nw/2;vb.y=r.y-(nw*base.h/base.w)/2;applyVB();}renderCard();
  if(window.innerWidth<=980)$('card').scrollIntoView({behavior:'smooth',block:'start'});}

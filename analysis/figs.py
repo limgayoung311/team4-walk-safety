@@ -103,14 +103,16 @@ def fig_h3(df,res):
     fig,ax=plt.subplots(1,3,figsize=(12,4.3),sharey=True)
     for a,(k,nm),r in zip(ax,F,res['h3r']):
         for g,c,lab in [(1,CM,'수도권'),(0,CN,'비수도권')]:
-            d=df[df.m==g]; a.scatter(d['vr_'+k],d['tri_'+k],s=12,color=c,alpha=.6,lw=0,label=lab)
+            d=df[(df.m==g)&~df['h3x_'+k]]; a.scatter(d['vr_'+k],d['tri_'+k],s=12,color=c,alpha=.6,lw=0,label=lab)
             x=np.linspace(0,100,50); y=r['a']+r['b']*x+r['mb']*g; ok=y>=0
             a.plot(x[ok],y[ok],color=c,lw=2)
         a.set_title(nm,fontsize=13,fontweight='bold',color=FC[k]); a.set_xlabel('접근성취약인구율(%)'); a.set_xlim(-3,103); a.set_ylim(-3,103)
         a.text(98,96,f"기울기 {r['b']:.2f}\n수도권 {'+' if r['mb']>=0 else ''}{r['mb']:.1f}%p ({P(r['mp'])})",ha='right',va='top',fontsize=9,color=INK)
         clean(a,'both')
-    ax[0].set_ylabel('기준시간 내 의료이용률(%)'); ax[0].legend(frameon=False,loc='lower left')
-    return b64(fig)
+    ax[0].set_ylabel('기준시간 내 의료이용률(%)')
+    fig.legend(handles=[plt.Line2D([],[],color=c,lw=2,marker='o',markersize=6,label=l) for c,l in [(CM,'파란색 = 수도권 (점: 시군구, 선: 회귀선)'),(CN,'주황색 = 비수도권 (점: 시군구, 선: 회귀선)')]],
+               frameon=False,loc='lower center',ncol=2,fontsize=10.5,bbox_to_anchor=(.5,-.06))
+    fig.tight_layout(rect=(0,.06,1,1)); return b64(fig)
 def fig_h3b(df,res):
     """H3-②: 분야별 기울기(95% CI) — 관계가 분야별로 다른가 / ③ 취약 0% 시군구의 이용률 분포"""
     rng=np.random.default_rng(3)
@@ -123,7 +125,7 @@ def fig_h3b(df,res):
     a.set_yticks(y); a.set_yticklabels([n for _,n in F]); a.set_xlim(-1,-.55); clean(a,'x')
     a.set_xlabel('취약률 1%p 증가 시 이용률 변화(%p)'); a.set_title(f"② 분야별 기울기 · 상호작용 {P(it['p'])}",fontsize=11.5,loc='left')
     for i,(k,nm) in enumerate(F):
-        z=df[df['vr_'+k]==0]
+        z=df[(df['vr_'+k]==0)&~df['h3x_'+k]]
         for j,(g,c) in enumerate([(1,CM),(0,CN)]):
             v=z[z.m==g]['tri_'+k].values; pos=i+(j-.5)*.38
             if len(v)==0: continue
