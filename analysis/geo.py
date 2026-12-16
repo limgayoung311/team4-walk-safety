@@ -48,7 +48,7 @@ metro_d=to_d(metro,minpx=40)
 new=json.dumps(D,ensure_ascii=False,separators=(',',':'))
 html=html[:m.start(1)]+new+html[m.end(1):]
 html=re.sub(r"var METRO_D='[^']*';","var METRO_D='"+metro_d+"';",html,count=1)
-for a,b in [('시군구 경계: kr-admin-geojson','시군구 경계: 행정동 경계(HangJeongDong_ver20231231, 2023.12.31 기준)를 시군구 단위로 병합'),
+for a,b in [('시군구 경계: kr-admin-geojson','시군구 경계: 행정동 경계 HangJeongDong_ver20231231(vuski/admdongkor, CC BY 4.0, 2023.12.31 기준)를 시군구 단위로 병합'),
  ('<span class="warn">지도 경계는 kr-admin-geojson 사용 중 (SGIS로 교체 필요)</span>','<span class="ok">반영 · 행정동 경계(2023.12.31 기준) 3,525개를 시군구 코드(sgg) 기준 250개로 병합</span>'),
  ('시군구 경계(SIG_CD) ↔ 헬스맵 시도명+시군구명','행정동 경계 sgg 코드(5자리) ↔ 헬스맵 시도명+시군구명')]:
     assert a in html, a

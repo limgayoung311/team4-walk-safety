@@ -6,7 +6,8 @@ import os,csv,math,pickle
 A=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(A)
 QI={'sp':'인구 당 전체 전문의 수(급성기 의료기관)','ob':'인구 당 산부인과 전문의 수(급성기 의료기관)',
     'pd':'인구 당 소아청소년과 전문의 수(급성기 의료기관)','gb':'인구 당 종합병원 병상 수',
-    'g300':'300병상 이상 종합병원 (60분) 접근성 취약 인구율','nicu':'신생아 중환자실 (90분) 접근성 취약 인구율'}
+    'g300':'300병상 이상 종합병원 (60분) 접근성 취약 인구율','nicu':'신생아 중환자실 (90분) 접근성 취약 인구율',
+    'bus':'15분 내 정류장 일 4회 이용 가능한 비율'}   # 대중교통: 헬스맵 2024 ABC03 (예전 사이트 ctx.bus는 2023 CSV '일 3회'라 쓰지 않음)
 # 지도 JS의 QB와 같은 순서·방향(hi = 클수록 나쁨)·적용 분야(0 응급, 1 분만, 2 소아)
 QB={'g300':('60분 안에 큰 종합병원(300병상↑)이 없는 편','hi',[0,1,2]),
     'sp':('전문의가 적은 편','lo',[0,1,2]),
@@ -19,7 +20,7 @@ QB={'g300':('60분 안에 큰 종합병원(300병상↑)이 없는 편','hi',[0,
 SIDO={'강원특별자치도':'강원도','전북특별자치도':'전라북도'}
 def _hkey(r): return ('대구광역시','군위군(2024)') if r['n']=='군위군' else (SIDO.get(r['s'],r['s']),r['n'])
 def qvalues(regions):
-    """시군구 코드 → 지표 값(dict). 헬스맵 2024 + 2023 요양종별 유출입."""
+    """시군구 코드 → 지표 값(dict). 헬스맵 2024(대중교통 포함) + 2023 요양종별 유출입."""
     H=pickle.load(open(os.path.join(A,'.cache','hm.pkl'),'rb'))
     def hv(k,r):
         v=H[QI[k]][2024].get(_hkey(r))
@@ -35,7 +36,6 @@ def qvalues(regions):
     for c,r in regions.items():
         q={k:hv(k,r) for k in QI}
         q['bo']=round(big.get(c,0)*100/tot[c],1) if tot.get(c) else None
-        q['bus']=(r.get('ctx') or {}).get('bus')
         out[c]=q
     return out
 def thresholds(Q):

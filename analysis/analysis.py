@@ -9,6 +9,11 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 F=[('em','응급'),('de','분만'),('pe','소아')]
 def holm(ps): return multipletests(ps,method='holm')[1]
 def pf(p): return '<0.001' if p<0.001 else f'{p:.3f}'
+# 취약인구율 0% = 소수 둘째 자리에서 반올림해 0.00%(지도 표시값과 같은 기준). 0.002% 이하인 2곳(인천 연수구·전주 덕진구 응급)도 0%로 본다
+ZERO=0.005
+def is0(s): return s<ZERO
+# 취약 = 접근성취약인구율 30% 초과(= 지도 점수 70점 미만). 정확히 30.00%인 시군구는 없다
+def vul(s): return s>30
 def run(yr, seed=0):
     df=frame(yr); out={'year':yr}
     M=df[df.m==1]; N=df[df.m==0]
@@ -18,15 +23,15 @@ def run(yr, seed=0):
         a=M['vr_'+k]; b=N['vr_'+k]
         U,p=stats.mannwhitneyu(a,b,alternative='two-sided')
         r=2*U/(len(a)*len(b))-1
-        ct=[[ (a>=30).sum(), (a<30).sum()],[(b>=30).sum(),(b<30).sum()]]
+        ct=[[ vul(a).sum(), (~vul(a)).sum()],[vul(b).sum(),(~vul(b)).sum()]]
         fp=stats.fisher_exact(ct)[1]
         sw=(stats.shapiro(a).pvalue,stats.shapiro(b).pvalue)   # 설계서: 정규성 확인 후 비모수 검정
-        h1.append(dict(f=nm,sw=sw,s30=((a>=30).mean(),(b>=30).mean()),mm=a.mean(),md=a.median(),nm_=b.mean(),nd=b.median(),c30=(int((a>=30).sum()),int((b>=30).sum())),z=((a==0).mean(),(b==0).mean()),r=r))
+        h1.append(dict(f=nm,sw=sw,s30=(vul(a).mean(),vul(b).mean()),mm=a.mean(),md=a.median(),nm_=b.mean(),nd=b.median(),c30=(int(vul(a).sum()),int(vul(b).sum())),z=(is0(a).mean(),is0(b).mean()),r=r))
         ps.append(p);fps.append(fp)
     for d,p,fp in zip(h1,holm(ps),holm(fps)): d['p']=p; d['fp']=fp
     out['h1']=h1
     # metro >=30 list (em)
-    out['h1_metro30']=[ (n,round(v,1)) for n,v in M.sort_values('vr_em',ascending=False)[['name','vr_em']].values if v>=30]
+    out['h1_metro30']=[ (n,round(v,1)) for n,v in M.sort_values('vr_em',ascending=False)[['name','vr_em']].values if vul(v)]
     # H2
     def fried(d,cols):
         X=d[cols].values; chi,p=stats.friedmanchisquare(*X.T); n=len(X)
@@ -68,7 +73,7 @@ def run(yr, seed=0):
         h3.append(dict(f=nm,acc=acc.mean(),tri=tri.mean(),gap=gap.mean(),rho=rho,gm=gm.mean(),gn=gn.mean(),gp=gp)); ps.append(w.pvalue)
         d=pd.DataFrame({'tri':tri,'vr':df['vr_'+k],'m':df.m})
         mod=smf.ols('tri~vr+m',d).fit(cov_type='HC3'); ci=mod.conf_int()
-        z=d[d.vr==0]
+        z=d[is0(d.vr)]
         h3r.append(dict(f=nm,b=mod.params.vr,bl=ci.loc['vr',0],bh=ci.loc['vr',1],bp=mod.pvalues.vr,mb=mod.params.m,ml=ci.loc['m',0],mh=ci.loc['m',1],mp=mod.pvalues.m,r2=mod.rsquared,n0=len(z),t0=z.tri.mean(),t0m=z.tri.median(),a=mod.params.Intercept))
         h3r[-1]['n']=len(d)
     df=full
@@ -97,7 +102,8 @@ def run(yr, seed=0):
     lat=np.array([0]);
     from common import site
     _,D,_=site(); RR=D['regions']
-    co=np.array([[RR[c]['lat'],RR[c]['lon']] for c in df.index])
+    # 최근접 이웃은 km 단위 평면 좌표로 찾는다(위도 1°≈111km, 경도 1°≈111km×cos 36.4°)
+    co=np.array([[RR[c]['lat']*111.0,RR[c]['lon']*111.0*np.cos(np.radians(36.4))] for c in df.index])
     from sklearn.neighbors import NearestNeighbors
     nb=NearestNeighbors(n_neighbors=7).fit(co); idx=nb.kneighbors(co,return_distance=False)[:,1:]
     def moran(e):
@@ -115,13 +121,13 @@ def run(yr, seed=0):
         if k!='em': d['spec']=df['spec_'+k]; d['extra']=df['fert' if k=='de' else 'kids']
         Xc=[c for c in d.columns if c!='y']
         mod=sm.OLS(d.y,sm.add_constant(d[Xc])).fit(cov_type='HC3'); ci=mod.conf_int()
-        X=sm.add_constant(d[Xc]).values; vif=max(variance_inflation_factor(X,i) for i in range(1,X.shape[1]))
+        X=sm.add_constant(d[Xc]).values; vifs={lab[c]:variance_inflation_factor(X,i+1) for i,c in enumerate(Xc)}; vif=max(vifs.values())
         rf=RandomForestRegressor(n_estimators=500,random_state=seed,min_samples_leaf=3)
         from sklearn.model_selection import KFold; cv=cross_val_score(rf,d[Xc],d.y,cv=KFold(5,shuffle=True,random_state=seed),scoring='r2').mean()
         rf.fit(d[Xc],d.y); pi=permutation_importance(rf,d[Xc],d.y,n_repeats=10,random_state=seed).importances_mean
         tot=pi.clip(0).sum(); top=sorted(zip(Xc,pi),key=lambda t:-t[1])[:3]
         I,ip=moran(mod.resid.values)
-        ex.append(dict(f=nm,r2=mod.rsquared,ar2=mod.rsquared_adj,cv=cv,vif=vif,moran=I,mp=ip,
+        ex.append(dict(f=nm,r2=mod.rsquared,ar2=mod.rsquared_adj,cv=cv,vif=vif,vifs=vifs,moran=I,mp=ip,
             coef=[('const',mod.params.const,ci.loc['const',0],ci.loc['const',1],mod.pvalues.const)]+[(lab[c],mod.params[c],ci.loc[c,0],ci.loc[c,1],mod.pvalues[c]) for c in Xc],
             top=[(lab[c],v/tot*100) for c,v in top]))
     out['ex']=ex

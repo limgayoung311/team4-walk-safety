@@ -4,7 +4,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt, numpy as np
 from matplotlib import font_manager as fm
 fm.fontManager.addfont('/System/Library/Fonts/AppleSDGothicNeo.ttc')
-plt.rcParams['font.family']='Apple SD Gothic Neo'; plt.rcParams['axes.unicode_minus']=False
+plt.rcParams['font.family']=['Apple SD Gothic Neo','DejaVu Sans']; plt.rcParams['axes.unicode_minus']=False   # 마이너스 기호(−)는 한글 글꼴에 없어 DejaVu Sans로 대체
 CM,CN='#4c72b0','#dd8452'; FC={'em':'#c62828','de':'#6a2a9a','pe':'#0f857d'}
 INK,MUT,GRID='#1d2939','#667085','#e4e7ec'
 F=[('em','응급'),('de','분만'),('pe','소아')]
@@ -15,6 +15,7 @@ def clean(a,axis='y'):
     a.grid(axis=axis,color=GRID,lw=.8); a.set_axisbelow(True); a.spines[['top','right']].set_visible(False)
     a.spines[['left','bottom']].set_color('#98a2b3'); a.tick_params(colors=MUT)
 def P(p): return 'p<0.001' if p<0.001 else f'p={p:.3f}'
+def M(x,d=2): return ('−' if x<0 else '')+f'{abs(x):.{d}f}'   # 마이너스 기호 통일(보고서 표와 같음)
 
 # ---------- H1 ----------
 def fig_h1(df):
@@ -27,7 +28,7 @@ def fig_h1(df):
             a.boxplot([v],positions=[i],widths=0.5,showfliers=False,patch_artist=True,boxprops=dict(facecolor=c,alpha=.25,edgecolor=c),whiskerprops=dict(color=c),capprops=dict(color=c),medianprops=dict(color=INK))
             a.scatter(i+jit(len(v),rng),v,s=9,color=c,alpha=.6,lw=0)
             a.scatter([i],[v.mean()],marker='D',color=INK,s=36,zorder=5)
-        a.axhline(30,ls='--',color='#98a2b3',lw=1); a.text(1.45,31,'취약 기준 30%',fontsize=8.5,color=MUT,ha='right')
+        a.axhline(30,ls='--',color='#98a2b3',lw=1); a.text(-0.48,31,'취약 기준 30%',fontsize=8.5,color=MUT,ha='left',va='bottom',bbox=dict(facecolor='white',edgecolor='none',pad=1,alpha=.85),zorder=6)
         a.set_xticks([0,1]); a.set_xticklabels([f'수도권\n(n={int((df.m==1).sum())})',f'비수도권\n(n={int((df.m==0).sum())})'])
         a.set_title(nm,fontsize=13,fontweight='bold',color=FC[k]); clean(a)
     ax[0].set_ylabel('접근성취약인구율(%)')
@@ -39,7 +40,7 @@ def fig_h1b(res):
     y=np.arange(3)[::-1]
     for yi,d,(k,_) in zip(y,h1,F):
         a1.plot([0,d['r']],[yi,yi],color=FC[k],lw=2); a1.scatter([d['r']],[yi],color=FC[k],s=60,zorder=3)
-        a1.text(d['r']-0.03,yi+0.18,f"r={d['r']:.2f}  (Holm {P(d['p'])})",ha='left',fontsize=9.5,color=INK)
+        a1.text(d['r']-0.03,yi+0.18,f"r={M(d['r'])}  (Holm {P(d['p'])})",ha='left',fontsize=9.5,color=INK)
     a1.axvline(0,color='#98a2b3',lw=1); a1.set_xlim(-1,0.15); a1.set_ylim(-.6,2.7)
     for x,l in [(-.1,'작음'),(-.3,'중간'),(-.5,'큼')]: a1.axvline(x,color=GRID,lw=.8,ls=':'); a1.text(x,-.55,l,fontsize=8,color=MUT,ha='center')
     a1.set_yticks(y); a1.set_yticklabels([d['f'] for d in h1]); clean(a1,'x')
@@ -51,8 +52,8 @@ def fig_h1b(res):
         for b,vv,d in zip(bars,v,h1): a2.text(b.get_x()+b.get_width()/2,vv+1,f"{vv:.0f}%\n({d['c30'][g]}곳)",ha='center',fontsize=8.5,color=INK)
     for xi,d in zip(x,h1): a2.text(xi,max(d['s30'])*100+14,f"Fisher Holm {P(d['fp'])}",ha='center',fontsize=9,color=INK if d['fp']<.05 else MUT,fontweight='bold' if d['fp']<.05 else 'normal')
     a2.set_xticks(x); a2.set_xticklabels([d['f'] for d in h1]); a2.set_ylim(0,max(max(d['s30']) for d in h1)*100+24)
-    a2.set_ylabel('취약인구율 30% 이상 시군구 비율(%)'); a2.legend(frameon=False,loc='upper right'); clean(a2)
-    a2.set_title('② 취약(30% 이상) 시군구 비율 (보조 검정)',fontsize=11.5,loc='left')
+    a2.set_ylabel('취약인구율 30% 초과 시군구 비율(%)'); a2.legend(frameon=False,loc='upper right'); clean(a2)
+    a2.set_title('② 취약(30% 초과) 시군구 비율 (보조 검정)',fontsize=11.5,loc='left')
     fig.tight_layout(); return b64(fig)
 
 # ---------- H2 ----------
@@ -88,8 +89,9 @@ def h2s_label(rk,s=None):
     """민감도 행의 판정 글자. 평균순위 1위만 보지 않고 응급 vs 분만 짝지은 Wilcoxon(ed_p, ed_r>0 = 응급이 더 취약)도 확인"""
     top=F[int(np.argmax(rk))][1]
     if s is None: return f'가장 취약: {top}'
-    if s['ed_p']>=0.05: return '응급·분만 비슷 (차이 불확실)'
-    if (s['ed_r']>0)!=(rk[0]>rk[1]): return '응급·분만 엇갈림'
+    if s['ed_p']>=0.05: return '응급·분만 차이 유의하지 않음'
+    more='응급' if s['ed_r']>0 else '분만'
+    if (s['ed_r']>0)!=(rk[0]>rk[1]): return f'{more}이 더 취약 (짝지은 비교·평균, 순위는 비슷)'
     return f'가장 취약: {top}'
 def fig_h2s(res):
     """H2-③ 민감도: 응급 기준을 바꾸면 분야별 평균순위가 어떻게 바뀌나"""
@@ -114,7 +116,7 @@ def fig_h3(df,res):
             x=np.linspace(0,100,50); y=r['a']+r['b']*x+r['mb']*g; ok=y>=0
             a.plot(x[ok],y[ok],color=c,lw=2)
         a.set_title(nm,fontsize=13,fontweight='bold',color=FC[k]); a.set_xlabel('접근성취약인구율(%)'); a.set_xlim(-3,103); a.set_ylim(-3,103)
-        a.text(98,96,f"기울기 {r['b']:.2f}\n수도권 {'+' if r['mb']>=0 else ''}{r['mb']:.1f}%p ({P(r['mp'])})",ha='right',va='top',fontsize=9,color=INK)
+        a.text(98,96,f"기울기 {M(r['b'])}\n수도권 {'+' if r['mb']>=0 else ''}{r['mb']:.1f}%p ({P(r['mp'])})",ha='right',va='top',fontsize=9,color=INK)
         clean(a,'both')
     ax[0].set_ylabel('기준시간 내 의료이용률(%)')
     fig.legend(handles=[plt.Line2D([],[],color=c,lw=2,marker='o',markersize=6,label=l) for c,l in [(CM,'파란색 = 수도권 (점: 시군구, 선: 회귀선)'),(CN,'주황색 = 비수도권 (점: 시군구, 선: 회귀선)')]],
@@ -127,12 +129,12 @@ def fig_h3b(df,res):
     y=np.arange(3)[::-1]
     for yi,r,(k,nm) in zip(y,res['h3r'],F):
         a.plot([r['bl'],r['bh']],[yi,yi],color=FC[k],lw=2.5); a.scatter([r['b']],[yi],color=FC[k],s=60,zorder=3)
-        a.text(r['bh']+.01,yi,f"{r['b']:.2f} ({r['bl']:.2f}~{r['bh']:.2f})",va='center',fontsize=9,color=INK)
+        a.text(r['bh']+.01,yi,f"{M(r['b'])} ({M(r['bl'])}, {M(r['bh'])})",va='center',fontsize=9,color=INK)
     it=res['inter']
     a.set_yticks(y); a.set_yticklabels([n for _,n in F]); a.set_xlim(-1,-.55); clean(a,'x')
     a.set_xlabel('취약률 1%p 증가 시 이용률 변화(%p)'); a.set_title(f"② 분야별 기울기 · 기울기 차이 {P(it['p'])}",fontsize=11.5,loc='left')
     for i,(k,nm) in enumerate(F):
-        z=df[(df['vr_'+k]==0)&~df['h3x_'+k]]
+        z=df[(df['vr_'+k]<0.005)&~df['h3x_'+k]]   # 0% = 반올림 0.00% (analysis.is0와 같음)
         for j,(g,c) in enumerate([(1,CM),(0,CN)]):
             v=z[z.m==g]['tri_'+k].values; pos=i+(j-.5)*.38
             if len(v)==0: continue
