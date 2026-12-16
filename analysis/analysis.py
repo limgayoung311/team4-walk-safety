@@ -34,7 +34,7 @@ def run(yr, seed=0):
         return dict(n=n,chi=chi,p=p,W=W,rk=list(rk))
     cols=['vr_em','vr_de','vr_pe']
     out['h2']=[dict(g=g,**fried(d,cols)) for g,d in [('전체',df),('수도권',M),('비수도권',N)]]
-    pairs=[('분만 − 응급','vr_de','vr_em'),('분만 − 소아','vr_de','vr_pe'),('응급 − 소아','vr_em','vr_pe')]
+    pairs=[('응급 − 분만','vr_em','vr_de'),('응급 − 소아','vr_em','vr_pe'),('분만 − 소아','vr_de','vr_pe')]   # 그림 H2-②와 같은 '앞 − 뒤' 순서(양수 = 앞 분야가 더 취약)
     pr=[];ps=[]
     for lab,x,y in pairs:
         d=df[x]-df[y]; nz=d[d!=0]
@@ -45,7 +45,11 @@ def run(yr, seed=0):
     out['h2p']=pr
     sens=[]
     for lab,col in [('응급의료기관(30분)','vuln_er'),('권역응급의료센터(60분)','vuln_reg60')]:
-        f=fried(df,[col,'vr_de','vr_pe']); f['lab']=lab; f['mean']=df[col].mean(); sens.append(f)
+        f=fried(df,[col,'vr_de','vr_pe']); f['lab']=lab; f['mean']=df[col].mean()
+        # 평균순위만으로 '가장 취약'을 정하지 않도록 응급 vs 분만을 짝지어 확인 (r>0 = 응급이 더 취약)
+        d=df[col]-df['vr_de']; nz=d[d!=0]; rp=stats.rankdata(abs(nz))
+        f['ed_r']=(rp[nz.values>0].sum()-rp[nz.values<0].sum())/rp.sum(); f['ed_p']=stats.wilcoxon(df[col],df['vr_de']).pvalue
+        sens.append(f)
     out['sens']=sens; out['means']={k:df['vr_'+k].mean() for k,_ in F}
     # H3 — 전년도엔 취약(30% 초과)했는데 올해 30% 이하로 10%p 넘게 낮아진 시군구는 새 기관이 생긴 직후라
     #      이용률(TRI)에 아직 반영되지 않았을 수 있어 분야별로 뺀다 (reasons.fresh·지도 JS fresh와 같은 규칙)

@@ -69,7 +69,7 @@ def fig_h2(df,res):
     a.set_title(f'① 분야별 분포 (n={len(df)}, ◆ 평균)',fontsize=11.5,loc='left')
     pairs=[('응급','소아','vr_em','vr_pe'),('응급','분만','vr_em','vr_de'),('분만','소아','vr_de','vr_pe')]
     pv={'응급 − 소아':None}; pv={d['pair']:d['p'] for d in res['h2p']}
-    key={('응급','소아'):'응급 − 소아',('응급','분만'):'분만 − 응급',('분만','소아'):'분만 − 소아'}
+    key={('응급','소아'):'응급 − 소아',('응급','분만'):'응급 − 분만',('분만','소아'):'분만 − 소아'}
     for yi,(A,B,x,y) in enumerate(pairs[::-1]):
         d=df[x]-df[y]; s=[(d>0).mean()*100,(d==0).mean()*100,(d<0).mean()*100]
         left=0
@@ -84,14 +84,21 @@ def fig_h2(df,res):
     b.legend(handles=[Patch(color='#475467',label='앞 분야가 더 취약'),Patch(color='#d0d5dd',label='같음(대부분 둘 다 0%)'),Patch(color='#98a2b3',label='뒤 분야가 더 취약')],frameon=False,loc='upper center',bbox_to_anchor=(.5,-.2),ncol=3,fontsize=9)
     b.set_title('② 같은 시군구 안에서 비교 (Wilcoxon 부호순위)',fontsize=11.5,loc='left')
     fig.tight_layout(); return b64(fig)
+def h2s_label(rk,s=None):
+    """민감도 행의 판정 글자. 평균순위 1위만 보지 않고 응급 vs 분만 짝지은 Wilcoxon(ed_p, ed_r>0 = 응급이 더 취약)도 확인"""
+    top=F[int(np.argmax(rk))][1]
+    if s is None: return f'가장 취약: {top}'
+    if s['ed_p']>=0.05: return '응급·분만 비슷 (차이 불확실)'
+    if (s['ed_r']>0)!=(rk[0]>rk[1]): return '응급·분만 엇갈림'
+    return f'가장 취약: {top}'
 def fig_h2s(res):
     """H2-③ 민감도: 응급 기준을 바꾸면 분야별 평균순위가 어떻게 바뀌나"""
-    rows=[('지역응급의료센터 30분\n(본 분석)',res['h2'][0]['rk'],res['h2'][0]['W'])]+[(s['lab'].replace('(','\n(').replace('분)','분)'),s['rk'],s['W']) for s in res['sens']]
+    rows=[('지역응급의료센터 30분\n(본 분석)',res['h2'][0]['rk'],res['h2'][0]['W'],None)]+[(s['lab'].replace('(','\n(').replace('분)','분)'),s['rk'],s['W'],s) for s in res['sens']]
     fig,a=plt.subplots(figsize=(8.4,3.3))
-    for yi,(lab,rk,W) in enumerate(rows[::-1]):
+    for yi,(lab,rk,W,s) in enumerate(rows[::-1]):
         a.plot([min(rk),max(rk)],[yi,yi],color=GRID,lw=6,solid_capstyle='round',zorder=1)
         for (k,nm),r in zip(F,rk): a.scatter([r],[yi],s=90,color=FC[k],edgecolor='white',lw=1.5,zorder=3)
-        top=F[int(np.argmax(rk))][1]; a.text(3.02,yi,f'가장 취약: {top}  (W={W:.2f})',va='center',fontsize=9.5,color=INK)
+        a.text(3.02,yi,f'{h2s_label(rk,s)}  (W={W:.2f})',va='center',fontsize=9.5,color=INK)
     a.set_yticks(range(len(rows))); a.set_yticklabels([r[0] for r in rows[::-1]],fontsize=9.5); a.set_xlim(1.2,3)
     a.set_xlabel('Friedman 평균순위 (3 = 가장 취약)'); clean(a,'x')
     a.legend(handles=[plt.Line2D([],[],marker='o',ls='',color=FC[k],label=nm,markersize=8) for k,nm in F],frameon=False,loc='lower left',ncol=3,fontsize=9,bbox_to_anchor=(0,1))
