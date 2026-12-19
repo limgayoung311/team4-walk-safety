@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/site/eda_map.html", "permanent": false },
+    { "source": "/report", "destination": "/site/eda_report.html", "permanent": false }
+  ]
+}
