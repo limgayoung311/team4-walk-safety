@@ -397,7 +397,7 @@ function block(c,j){var r=R[c],f=FI[j],s=sc(c,j),g=r.m,h='<div class="fb" style=
    +'<div style="color:#475467">관내 '+Number(fl.in).toFixed(1)+'% · 같은 시도 '+Number(fl.sd).toFixed(1)+'% · 다른 시도 '+Number(fl.ta).toFixed(1)+'%</div>';
    if(fl.top.length)h+='<div style="color:#475467">많이 간 곳: '+fl.top.map(function(x){return esc(R[x[0]]?rname(x[0]):x[0])+' '+Number(x[1]).toFixed(1)+'%';}).join(', ')+'</div>';}
   h+='</div>';
-  if(flag(c,j))h+='<div class="note">가까운 기관은 있지만 기준 시간 안의 병원 이용은 '+f1(t)+'%에 그칩니다. 이유(다른 지역 대형병원 이용, 기관의 실제 진료 여부 등)는 이 자료만으로 알 수 없습니다.</div>';
+  if(flag(c,j))h+='<div class="note">가까운 기관은 있지만 기준 시간 안의 병원 이용은 '+f1(t)+'%에 그칩니다. '+(fl?'위 ‘실제 입원한 지역’과 ':'')+'지도 위 ‘비교 보기 → 이용률 낮은 이유’에서 단서를 볼 수 있습니다(함께 나타나는 특징이며 원인을 증명하지는 않습니다).</div>';
  else if(fresh(c,j)&&nn(t)&&t<30)h+='<div class="note">2023년 '+(100-R[c].vr23[j]).toFixed(1)+'점에서 2024년에 접근 가능해진 지역입니다. 기준 시간 안의 병원 이용('+f1(t)+'%)은 새 기관이 생기기 전 이용이 반영된 값일 수 있어 \'이용 저조\'로 표시하지 않았습니다.</div>';}
  var ev=(r.ev&&r.ev[f.k])||{},et='';EL[f.k].forEach(function(e){if(nn(ev[e[0]]))et+='<tr><td>'+e[1]+'</td><td>'+(e[0]==='births'?Math.round(ev[e[0]]).toLocaleString():f1(ev[e[0]]))+'</td></tr>';});
  if(r.vr23&&nn(r.vr23[j]))et+='<tr><td>2023년 점수</td><td>'+(100-r.vr23[j]).toFixed(1)+'점</td></tr>';
